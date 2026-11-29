@@ -37,8 +37,6 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       <section className="stage light-grid -mt-px pb-24 pt-14 sm:pb-32 sm:pt-20">
         <div className="container-page relative">
           <div className="relative flex flex-col items-center text-center">
-            {/* Large backlit Apple mark in the background */}
-            <AppleLogo className="apple-backlight animate-breathe pointer-events-none absolute left-1/2 top-1/2 h-[min(80vw,26rem)] w-auto -translate-x-1/2 -translate-y-[44%]" />
             {/* The iZone name is the brightest element on the site; the Apple mark sits on its right */}
             <h1 className="animate-rise relative flex w-full items-center justify-center gap-[3vw] sm:gap-6" dir="ltr">
               <Logo priority className="logo-max-glow w-[min(66vw,620px)]" sizes="(min-width: 900px) 620px, 66vw" />
@@ -55,7 +53,6 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               <p className="text-rough-heavy text-[2.7rem] leading-[0.98] sm:text-[4.6rem]" dir="ltr">
                 {dict.hero.headline}
               </p>
-              <p className="mx-auto mt-6 max-w-md text-base text-grey sm:text-lg lg:mx-0">{dict.hero.description}</p>
               <div className="mt-10 flex flex-col justify-center gap-3 sm:flex-row lg:justify-start">
                 <Link href={`/${locale}/buy`} className={buttonClass("primary", "lg")}>
                   {dict.common.buyCta}

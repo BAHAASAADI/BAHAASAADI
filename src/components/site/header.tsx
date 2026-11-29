@@ -63,13 +63,13 @@ export function Header({ locale, labels }: { locale: Locale; labels: NavLabels }
           <Link
             href={`/${locale}/search`}
             aria-label={labels.search}
-            className="flex h-10 w-10 items-center justify-center rounded-full text-grey transition-colors hover:bg-white/[0.06] hover:text-white"
+            className="icon-btn flex h-10 w-10 items-center justify-center rounded-full text-grey transition-[color,background-color,box-shadow] hover:bg-white/[0.06] hover:text-white"
           >
             <Search className="h-5 w-5" aria-hidden="true" />
           </Link>
           <button
             type="button"
-            className="flex h-10 w-10 items-center justify-center rounded-full text-white md:hidden"
+            className="icon-btn flex h-10 w-10 items-center justify-center rounded-full text-white md:hidden"
             aria-expanded={open}
             aria-controls="mobile-nav"
             aria-label={open ? labels.close : labels.menu}

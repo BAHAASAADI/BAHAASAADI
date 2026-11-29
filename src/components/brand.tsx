@@ -1,11 +1,11 @@
 import Image from "next/image";
 import type { SVGProps } from "react";
 
-/** The original iZone wordmark (white on transparent). Never redrawn or distorted. */
+/** The iZone wordmark (white on transparent), with softened corners on the Z. The original file is public/brand/izone-logo.png. */
 export function Logo({ className = "", priority = false, sizes = "200px" }: { className?: string; priority?: boolean; sizes?: string }) {
   return (
     <Image
-      src="/brand/izone-logo.png"
+      src="/brand/izone-logo-soft.png"
       alt="iZone"
       width={1446}
       height={398}

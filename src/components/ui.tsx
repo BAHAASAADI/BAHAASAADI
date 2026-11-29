@@ -6,7 +6,7 @@ type ButtonSize = "sm" | "md" | "lg";
 /** Strict black & white buttons: white on black (primary) or black with a thin border (outline). */
 export function buttonClass(variant: ButtonVariant = "outline", size: ButtonSize = "md", extra = ""): string {
   const base =
-    "btn-shine relative isolate inline-flex items-center justify-center gap-2 overflow-hidden rounded-full font-medium tracking-wide transition-[background-color,border-color,box-shadow,transform] duration-300 hover:-translate-y-px active:translate-y-0 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 whitespace-nowrap";
+    "btn-shine btn-press relative isolate inline-flex items-center justify-center gap-2 overflow-hidden rounded-full font-medium tracking-wide transition-[background-color,border-color,box-shadow,transform] duration-300 hover:-translate-y-px active:translate-y-0 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 whitespace-nowrap";
   const sizes: Record<ButtonSize, string> = {
     sm: "h-9 px-4 text-xs",
     md: "h-11 px-6 text-sm",
@@ -16,7 +16,7 @@ export function buttonClass(variant: ButtonVariant = "outline", size: ButtonSize
     primary: "bg-white text-black border border-white btn-glow hover:bg-white/85",
     outline: "bg-white/[0.03] text-white border border-white/15 hover:border-white/60 hover:bg-white/[0.07] btn-soft-glow hover-glow",
     whatsapp: "btn-whatsapp text-white border border-[#25D366]",
-    ghost: "bg-transparent text-grey hover:text-white",
+    ghost: "bg-transparent text-grey hover:text-white hover:text-glow",
     danger: "bg-black text-white border border-line hover:border-white hover:bg-white hover:text-black",
   };
   return `${base} ${sizes[size]} ${variants[variant]} ${extra}`.trim();

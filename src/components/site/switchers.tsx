@@ -5,7 +5,7 @@ import { useTransition } from "react";
 import { CURRENCY_COOKIE, LOCALE_COOKIE, localeNames, locales, type Locale } from "@/lib/i18n/config";
 
 const selectClass =
-  "h-8 cursor-pointer appearance-none rounded-full border border-line bg-black px-3 text-xs text-white transition-colors hover:border-white focus:border-white focus:outline-none";
+  "h-8 cursor-pointer appearance-none rounded-full border border-white/25 bg-black px-3 text-xs text-white shadow-[0_0_16px_-6px_rgba(255,255,255,0.45)] transition-[border-color,box-shadow] hover:border-white hover:shadow-[0_0_22px_-4px_rgba(255,255,255,0.6)] focus:border-white focus:outline-none";
 
 export function LocaleSwitcher({ locale, label }: { locale: Locale; label: string }) {
   const pathname = usePathname();

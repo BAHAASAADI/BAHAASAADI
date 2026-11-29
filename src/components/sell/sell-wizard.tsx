@@ -241,7 +241,7 @@ export function SellWizard(props: Props) {
   }
 
   const choice = (selected: boolean) =>
-    `rounded-2xl border px-5 py-4 text-start transition-[border-color,background-color,box-shadow] duration-300 ${selected ? "border-white bg-white/[0.12] text-white shadow-[0_0_28px_-6px_rgb(var(--glow)/0.6)]" : "border-white/10 bg-[linear-gradient(180deg,var(--surface-a),var(--surface-b))] hover:border-white/40"}`;
+    `rounded-2xl border px-5 py-4 text-start transition-[border-color,background-color,box-shadow] duration-300 ${selected ? "border-white bg-white/[0.12] text-white shadow-[0_0_28px_-6px_rgb(var(--glow)/0.6)]" : "border-white/15 bg-[linear-gradient(180deg,var(--surface-a),var(--surface-b))] shadow-[0_0_18px_-8px_rgba(255,255,255,0.35)] hover:border-white/50 hover:shadow-[0_0_26px_-6px_rgba(255,255,255,0.5)]"}`;
 
   const bandLabel = (b: BatteryBand) => (b.min_pct === 0 ? t(s.batteryBelow, { pct: b.max_pct + 1 }) : `${b.min_pct}–${b.max_pct}%`);
 
@@ -647,7 +647,7 @@ function YesNoRow({
             role="radio"
             aria-checked={current === o.v}
             onClick={() => onChange(o.v)}
-            className={`h-10 min-w-16 rounded-full border px-4 text-sm transition-colors ${current === o.v ? "border-white bg-white/[0.12] text-white shadow-[0_0_28px_-6px_rgb(var(--glow)/0.6)]" : "border-white/12 bg-white/[0.03] hover:border-white/50"}`}
+            className={`h-10 min-w-16 rounded-full border px-4 text-sm transition-colors ${current === o.v ? "border-white bg-white/[0.12] text-white shadow-[0_0_28px_-6px_rgb(var(--glow)/0.6)]" : "border-white/20 bg-white/[0.03] shadow-[0_0_14px_-6px_rgba(255,255,255,0.35)] hover:border-white/50"}`}
           >
             {o.label}
           </button>

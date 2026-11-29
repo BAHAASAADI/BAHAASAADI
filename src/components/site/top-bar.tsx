@@ -53,7 +53,10 @@ export function TopBar({ ctx, dict, locale }: { ctx: SiteContext; dict: Dictiona
             </a>
           ) : null}
           <LocaleSwitcher locale={locale} label={dict.common.language} />
-          <CurrencySwitcher value={ctx.displayCurrency} currencies={ctx.currencies.map((c) => c.code)} label={dict.common.currency} />
+          {/* With a single currency (e.g. only DZD) there is nothing to switch */}
+          {ctx.currencies.length > 1 ? (
+            <CurrencySwitcher value={ctx.displayCurrency} currencies={ctx.currencies.map((c) => c.code)} label={dict.common.currency} />
+          ) : null}
         </div>
       </div>
     </div>

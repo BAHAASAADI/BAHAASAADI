@@ -71,7 +71,7 @@ function DeviceBody({ photo, alt, castShadow = false }: { photo?: string; alt: s
           ) : (
             <div className="absolute inset-0" style={{ background: "radial-gradient(ellipse 90% 55% at 50% 45%, #1e1e1e 0%, #050505 70%)" }}>
               <div className="absolute inset-x-[16%] top-1/2 -translate-y-1/2">
-                <Image src="/brand/izone-logo.png" alt="" width={1446} height={398} sizes="200px" className="h-auto w-full opacity-95 drop-shadow-[0_0_10px_rgba(255,255,255,0.45)]" />
+                <Image src="/brand/izone-logo-soft.png" alt="" width={1446} height={398} sizes="200px" className="h-auto w-full opacity-95 drop-shadow-[0_0_10px_rgba(255,255,255,0.45)]" />
                 <p className="mt-[8%] text-center text-[clamp(6px,0.9vw,9px)] tracking-[0.34em] text-white/70">ONLY APPLE PRODUCTS</p>
               </div>
             </div>
