@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight, ArrowUpRight, Mail, Phone, Star } from "lucide-react";
@@ -8,8 +7,7 @@ import { Parallax } from "@/components/site/motion";
 import { ProductCard, ProductGrid } from "@/components/site/product-card";
 import { ShopCard } from "@/components/site/shop-card";
 import { buttonClass, SectionHeading } from "@/components/ui";
-import { getFaqs, getProducts, getReviews, getShopStockCounts, getSiteContext, getStockSummary } from "@/lib/data/public";
-import { publicPhotoUrl } from "@/lib/env";
+import { getProducts, getReviews, getShopStockCounts, getSiteContext, getStockSummary } from "@/lib/data/public";
 import { telLink, whatsappLink } from "@/lib/format";
 import { getDictionary, isLocale, t } from "@/lib/i18n";
 
@@ -19,12 +17,11 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const dict = getDictionary(locale);
 
   const ctx = await getSiteContext();
-  const [featured, recent, summary, reviews, faqs, shopCounts] = await Promise.all([
+  const [featured, recent, summary, reviews, shopCounts] = await Promise.all([
     getProducts({ featured: true, includeReserved: true }, 8),
     getProducts({ includeReserved: true }, 8),
     getStockSummary(),
     getReviews(),
-    getFaqs(locale),
     getShopStockCounts(),
   ]);
   const totalStock = summary.reduce((n, s) => n + s.count, 0);
@@ -34,33 +31,27 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const tel = telLink(phone);
   const email = ctx.settings?.contact_email;
 
-  // Hero product visual: real stock photos when the shop has them.
-  const heroPhotos = [...featured, ...recent].flatMap((p) => (p.photos[0] ? [{ src: publicPhotoUrl(p.photos[0].path), alt: `${p.model?.name ?? "iPhone"} ${p.color}` }] : []));
-  const front = heroPhotos[0];
-  const back = heroPhotos[1];
-
   return (
     <>
       {/* HERO — the logo is the main identity, lit like a product on stage */}
       <section className="stage light-grid -mt-px pb-24 pt-14 sm:pb-32 sm:pt-20">
-        <div className="light-cone" aria-hidden="true" />
-
         <div className="container-page relative">
           <div className="relative flex flex-col items-center text-center">
-            <div className="glow-orb animate-breathe left-1/2 top-1/2 h-[22rem] w-[min(110vw,56rem)] -translate-x-1/2 -translate-y-1/2" aria-hidden="true" />
-            {/* Large backlit Apple mark behind the name */}
+            {/* Large backlit Apple mark in the background */}
             <AppleLogo className="apple-backlight animate-breathe pointer-events-none absolute left-1/2 top-1/2 h-[min(80vw,26rem)] w-auto -translate-x-1/2 -translate-y-[44%]" />
-            <h1 className="animate-rise relative flex w-full items-center justify-center gap-[3vw] sm:gap-6">
-              <AppleLogo className="brand-logo-glow h-auto w-[min(13vw,108px)] shrink-0 text-white" />
-              <Logo priority className="brand-logo-glow w-[min(70vw,640px)]" sizes="(min-width: 900px) 640px, 70vw" />
+            {/* The iZone name is the brightest element on the site; the Apple mark sits on its right */}
+            <h1 className="animate-rise relative flex w-full items-center justify-center gap-[3vw] sm:gap-6" dir="ltr">
+              <Logo priority className="logo-max-glow w-[min(66vw,620px)]" sizes="(min-width: 900px) 620px, 66vw" />
+              {/* Same height as the letters of the wordmark (letters fill 94% of the logo image) */}
+              <AppleLogo className="logo-max-glow h-[min(17vw,160px)] w-auto shrink-0 text-white" />
             </h1>
-            <p className="animate-rise relative mt-5 ps-[0.42em] text-[0.7rem] tracking-[0.42em] text-white sm:mt-7 sm:text-base" style={{ ["--rise-delay" as string]: "150ms" }}>
+            <p className="animate-rise relative mt-6 ps-[0.4em] text-sm font-medium tracking-[0.4em] text-white sm:mt-8 sm:text-xl" style={{ ["--rise-delay" as string]: "150ms" }}>
               {dict.common.slogan}
             </p>
           </div>
 
           <div className="mx-auto mt-16 grid max-w-6xl items-center gap-14 sm:mt-24 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-10">
-            <div className="animate-rise text-center lg:text-start" style={{ ["--rise-delay" as string]: "300ms" }}>
+            <div className="animate-rise min-w-0 text-center lg:text-start" style={{ ["--rise-delay" as string]: "300ms" }}>
               <p className="text-sheen font-display text-[2.6rem] font-semibold leading-[1.02] tracking-tight sm:text-7xl" dir="ltr">
                 {dict.hero.headline}
               </p>
@@ -84,52 +75,44 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                   {totalStock === 1 ? dict.home.stockCountOne : t(dict.home.stockCount, { count: totalStock })} · {dict.common.available}
                 </p>
               ) : null}
+              {reviews.length ? (
+                <div className="mt-8" aria-label={dict.home.reviewsTitle}>
+                  <p className="eyebrow wa-link mb-3 text-[0.65rem]">{dict.home.reviewsTitle}</p>
+                  <div className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0">
+                    {reviews.slice(0, 3).map((r) => (
+                      <figure key={r.id} className="review-glow w-[78%] shrink-0 snap-start rounded-2xl p-4 text-start sm:w-auto">
+                        <div className="flex gap-0.5" aria-label={`${r.rating}/5`}>
+                          {Array.from({ length: 5 }, (_, k) => (
+                            <Star key={k} className={`h-3 w-3 ${k < r.rating ? "fill-[#25D366] text-[#25D366]" : "text-white/20"}`} aria-hidden="true" />
+                          ))}
+                        </div>
+                        <blockquote className="mt-2 line-clamp-3 text-xs leading-relaxed text-white">“{r.body}”</blockquote>
+                        <figcaption className="mt-2 truncate text-[0.7rem] text-grey">
+                          {r.author_name}
+                          {r.source ? <span className="text-muted"> · {r.source}</span> : null}
+                        </figcaption>
+                      </figure>
+                    ))}
+                  </div>
+                </div>
+              ) : null}
             </div>
 
-            {/* Product stage: two devices under a spotlight, with the boutique photo */}
-            <div className="animate-rise relative mx-auto h-[26rem] w-full max-w-[30rem] sm:h-[32rem]" style={{ ["--rise-delay" as string]: "450ms" }}>
-              <div className="glow-orb animate-breathe left-1/2 top-[45%] h-[24rem] w-[24rem] -translate-x-1/2 -translate-y-1/2 sm:h-[30rem] sm:w-[30rem]" aria-hidden="true" />
+            {/* Product stage: the shop inside one iPhone, the iZone logo on the other */}
+            <div className="animate-rise relative mx-auto h-[26rem] w-full min-w-0 max-w-[30rem] sm:h-[32rem]" style={{ ["--rise-delay" as string]: "450ms" }}>
               <div className="absolute bottom-6 left-1/2 h-10 w-[70%] -translate-x-1/2 rounded-[50%] bg-white/10 blur-2xl" aria-hidden="true" />
-              <Parallax speed={0.05} className="absolute left-[14%] top-[6%] w-[36%]">
-                <DeviceVisual tilt={-8} photo={back?.src} alt={back?.alt} className="opacity-80" />
+              <Parallax speed={0.05} className="absolute left-[4%] top-[6%] w-[40%]">
+                <DeviceVisual tilt={-8} photo="/brand/boutique.jpg" alt={dict.hero.photoAlt} />
               </Parallax>
-              <Parallax speed={0.1} className="animate-float absolute left-[38%] top-0 w-[42%]">
-                <DeviceVisual photo={front?.src} alt={front?.alt} />
+              <Parallax speed={0.1} className="animate-float absolute left-[52%] top-0 w-[42%]">
+                <DeviceVisual />
               </Parallax>
-              <figure className="surface absolute bottom-0 end-0 w-[38%] max-w-[190px] overflow-hidden rounded-2xl p-1.5 sm:w-[40%]">
-                <Image src="/brand/boutique.jpg" alt={dict.hero.photoAlt} width={1000} height={1154} sizes="190px" className="h-auto w-full rounded-xl" />
-              </figure>
             </div>
           </div>
         </div>
       </section>
 
       <hr className="light-rule" />
-
-      {/* REVIEWS — only real reviews entered by the owner are shown */}
-      {reviews.length ? (
-        <section className="stage light-top py-20 sm:py-28">
-          <div className="container-page">
-            <SectionHeading title={dict.home.reviewsTitle} />
-            <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-              {reviews.slice(0, 6).map((r, i) => (
-                <figure key={r.id} className="surface flex flex-col rounded-[var(--radius-card)] p-7" data-reveal style={{ ["--reveal-delay" as string]: `${i * 80}ms` }}>
-                  <div className="flex gap-1" aria-label={`${r.rating}/5`}>
-                    {Array.from({ length: 5 }, (_, k) => (
-                      <Star key={k} className={`h-4 w-4 ${k < r.rating ? "fill-white text-white" : "text-line"}`} aria-hidden="true" />
-                    ))}
-                  </div>
-                  <blockquote className="mt-5 flex-1 leading-relaxed text-white">“{r.body}”</blockquote>
-                  <figcaption className="mt-6 text-sm text-grey">
-                    {r.author_name}
-                    {r.source ? <span className="text-muted"> · {r.source}</span> : null}
-                  </figcaption>
-                </figure>
-              ))}
-            </div>
-          </div>
-        </section>
-      ) : null}
 
       {/* FEATURED */}
       {featured.length ? (
@@ -279,33 +262,6 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                 <div key={shop.id} data-reveal style={{ ["--reveal-delay" as string]: `${i * 90}ms` }}>
                   <ShopCard shop={shop} dict={dict} locale={locale} stockCount={shopCounts[shop.id] ?? 0} fallbackWhatsapp={ctx.settings?.whatsapp_number} />
                 </div>
-              ))}
-            </div>
-          </div>
-        </section>
-      ) : null}
-
-      {/* FAQ */}
-      {faqs.length ? (
-        <section className="stage light-grid py-20 sm:py-28">
-          <div className="container-page grid gap-12 lg:grid-cols-[1fr_1.4fr]">
-            <div data-reveal>
-              <h2 className="text-sheen text-3xl font-semibold sm:text-5xl">{dict.home.faqTitle}</h2>
-              <Link href={`/${locale}/faq`} className={buttonClass("outline", "md", "mt-8")}>
-                {dict.common.viewAll}
-              </Link>
-            </div>
-            <div className="surface divide-y divide-white/10 rounded-[var(--radius-card)] px-6 sm:px-8" data-reveal>
-              {faqs.slice(0, 5).map((f) => (
-                <details key={f.id} className="group py-6">
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-6 text-lg font-medium">
-                    {f.question}
-                    <span className="text-2xl font-light text-grey transition-transform duration-300 group-open:rotate-45" aria-hidden="true">
-                      +
-                    </span>
-                  </summary>
-                  <p className="mt-4 max-w-2xl leading-relaxed text-grey">{f.answer}</p>
-                </details>
               ))}
             </div>
           </div>

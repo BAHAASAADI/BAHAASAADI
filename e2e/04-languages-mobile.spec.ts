@@ -12,9 +12,9 @@ test("language switcher keeps the page", async ({ page }) => {
   await page.getByLabel("Language").selectOption("fr");
   await expect(page).toHaveURL(/\/fr\/sell$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Vendre votre iPhone");
-  await page.getByLabel("Langue").selectOption("pl");
-  await expect(page).toHaveURL(/\/pl\/sell$/);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Sprzedaj iPhone'a");
+  await page.getByLabel("Langue").selectOption("ar");
+  await expect(page).toHaveURL(/\/ar\/sell$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("بِع هاتف iPhone");
 });
 
 test("currency switcher converts prices with manual rates", async ({ page }) => {

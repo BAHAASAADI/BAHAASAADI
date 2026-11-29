@@ -15,9 +15,9 @@ export function Footer({ ctx, dict, locale }: { ctx: SiteContext; dict: Dictiona
       <hr className="light-rule" />
       <div className="container-page grid gap-12 py-16 md:grid-cols-[1.4fr_1fr_1fr]">
         <div>
-          <div className="flex items-center gap-3">
-            <AppleLogo className="brand-logo-glow h-9 w-auto text-white" />
-            <Logo className="brand-logo-glow w-40" sizes="160px" />
+          <div className="flex items-center gap-3" dir="ltr">
+            <Logo className="logo-glow-sm w-40" sizes="160px" />
+            <AppleLogo className="logo-glow-sm h-[41px] w-auto text-white" />
           </div>
           <p className="mt-3 text-[0.68rem] tracking-[0.34em] text-white">{dict.common.slogan}</p>
           {social.length ? (

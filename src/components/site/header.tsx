@@ -42,9 +42,9 @@ export function Header({ locale, labels }: { locale: Locale; labels: NavLabels }
   return (
     <header className="glass sticky top-0 z-40 border-b border-white/[0.08]">
       <div className="container-page flex h-16 items-center justify-between gap-6">
-        <Link href={`/${locale}`} aria-label="iZone" className="flex shrink-0 items-center gap-2">
-          <AppleLogo className="h-[22px] w-auto text-white sm:h-[25px]" />
-          <Logo className="w-[84px] sm:w-[96px]" sizes="96px" />
+        <Link href={`/${locale}`} aria-label="iZone" className="flex shrink-0 items-center gap-2" dir="ltr">
+          <Logo className="logo-glow-sm w-[84px] sm:w-[96px]" sizes="96px" />
+          <AppleLogo className="logo-glow-sm h-[22px] w-auto text-white sm:h-[25px]" />
         </Link>
 
         <nav aria-label="Main" className="hidden items-center gap-8 md:flex">

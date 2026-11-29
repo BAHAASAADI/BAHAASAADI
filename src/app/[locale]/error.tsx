@@ -7,7 +7,6 @@ const TEXT: Record<string, { title: string; retry: string }> = {
   en: { title: "Something went wrong. Please try again.", retry: "Try again" },
   fr: { title: "Une erreur est survenue. Veuillez réessayer.", retry: "Réessayer" },
   ar: { title: "حدث خطأ ما. يرجى المحاولة مرة أخرى.", retry: "حاول مرة أخرى" },
-  pl: { title: "Coś poszło nie tak. Spróbuj ponownie.", retry: "Spróbuj ponownie" },
 };
 
 export default function ErrorPage({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
