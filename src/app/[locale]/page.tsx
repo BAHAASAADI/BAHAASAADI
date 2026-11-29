@@ -45,14 +45,14 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               {/* Same height as the letters of the wordmark (letters fill 94% of the logo image) */}
               <AppleLogo className="logo-max-glow h-[min(17vw,160px)] w-auto shrink-0 text-white" />
             </h1>
-            <p className="animate-rise relative mt-6 ps-[0.4em] text-sm font-medium tracking-[0.4em] text-white sm:mt-8 sm:text-xl" style={{ ["--rise-delay" as string]: "150ms" }}>
-              {dict.common.slogan}
+            <p className="animate-rise relative mt-6 sm:mt-8" style={{ ["--rise-delay" as string]: "150ms" }}>
+              <span className="text-rough ps-[0.34em] text-[0.95rem] tracking-[0.34em] sm:text-[1.6rem]">{dict.common.slogan}</span>
             </p>
           </div>
 
           <div className="mx-auto mt-16 grid max-w-6xl items-center gap-14 sm:mt-24 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-10">
             <div className="animate-rise min-w-0 text-center lg:text-start" style={{ ["--rise-delay" as string]: "300ms" }}>
-              <p className="text-sheen font-display text-[2.6rem] font-semibold leading-[1.02] tracking-tight sm:text-7xl" dir="ltr">
+              <p className="text-rough-heavy text-[2.7rem] leading-[0.98] sm:text-[4.6rem]" dir="ltr">
                 {dict.hero.headline}
               </p>
               <p className="mx-auto mt-6 max-w-md text-base text-grey sm:text-lg lg:mx-0">{dict.hero.description}</p>
@@ -98,14 +98,24 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               ) : null}
             </div>
 
-            {/* Product stage: the shop inside one iPhone, the iZone logo on the other */}
-            <div className="animate-rise relative mx-auto h-[26rem] w-full min-w-0 max-w-[30rem] sm:h-[32rem]" style={{ ["--rise-delay" as string]: "450ms" }}>
-              <div className="absolute bottom-6 left-1/2 h-10 w-[70%] -translate-x-1/2 rounded-[50%] bg-white/10 blur-2xl" aria-hidden="true" />
-              <Parallax speed={0.05} className="absolute left-[4%] top-[6%] w-[40%]">
-                <DeviceVisual tilt={-8} photo="/brand/boutique.jpg" alt={dict.hero.photoAlt} />
+            {/* Product stage: one composition. The shop phone stands behind, angled
+                towards the iZone phone, which overlaps it and casts a soft shadow on it;
+                both stand on the same glossy floor with mirrored reflections. */}
+            <div className="animate-rise relative mx-auto h-[27rem] w-full min-w-0 max-w-[30rem] sm:h-[33rem]" style={{ ["--rise-delay" as string]: "450ms" }}>
+              <div className="phone-stage-light" aria-hidden="true" />
+              <div className="absolute bottom-[9%] left-1/2 h-8 w-[78%] -translate-x-1/2 rounded-[50%] bg-black/90 blur-xl" aria-hidden="true" />
+              <div className="absolute bottom-[10%] left-1/2 h-px w-[86%] -translate-x-1/2 bg-gradient-to-r from-transparent via-white/25 to-transparent" aria-hidden="true" />
+              <Parallax speed={0.04} className="absolute left-[3%] top-[8%] z-0 w-[42%]">
+                <DeviceVisual
+                  photo="/brand/boutique.jpg"
+                  alt={dict.hero.photoAlt}
+                  transform="perspective(1300px) translateZ(-40px) rotateY(16deg) rotateZ(-4deg)"
+                  className="brightness-[0.92]"
+                  reflection
+                />
               </Parallax>
-              <Parallax speed={0.1} className="animate-float absolute left-[52%] top-0 w-[42%]">
-                <DeviceVisual />
+              <Parallax speed={0.08} className="animate-float absolute left-[41%] top-[2%] z-10 w-[44%]">
+                <DeviceVisual transform="perspective(1300px) rotateY(-14deg) rotateZ(2deg)" castShadow reflection />
               </Parallax>
             </div>
           </div>

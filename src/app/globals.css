@@ -9,7 +9,7 @@
   --color-panel: #0b0b0b;
   --color-muted: #7a7a7a;
 
-  --font-sans: var(--font-inter), var(--font-arabic), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-sans: var(--font-outfit), var(--font-inter), var(--font-arabic), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 
   --radius-card: 1.25rem;
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
@@ -163,7 +163,7 @@ html.theme-light .brand-logo.brand-logo-glow {
    blur and transforms (GPU friendly), with no images and no colour.
    ========================================================================== */
 @theme {
-  --font-display: var(--font-grotesk), var(--font-arabic), -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  --font-display: var(--font-outfit), var(--font-arabic), -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
 }
 
 @layer base {
@@ -175,8 +175,9 @@ html.theme-light .brand-logo.brand-logo-glow {
   h3,
   .font-display {
     font-family: var(--font-display);
-    letter-spacing: -0.02em;
+    letter-spacing: -0.015em;
     text-wrap: balance;
+    text-rendering: optimizeLegibility;
   }
 }
 
@@ -633,5 +634,91 @@ html.theme-light .brand-logo.brand-logo-glow {
   }
   50% {
     filter: drop-shadow(0 0 3px rgb(255 255 255 / 1)) drop-shadow(0 0 10px rgb(255 255 255 / 0.9)) drop-shadow(0 0 24px rgb(255 255 255 / 0.6));
+  }
+}
+
+/* ==========================================================================
+   Refinements: one typeface (Outfit), textured display lettering, quiet
+   light on headings and buttons (always weaker than the iZone logo).
+   ========================================================================== */
+:root {
+  /* fine dark grain used to texture bold lettering */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.4' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.7 0 0 0 -1.02'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+}
+
+/* "ONLY APPLE PRODUCTS": bold, rough-edged and grainy */
+.text-rough {
+  display: inline-block;
+  font-family: var(--font-display);
+  font-weight: 800;
+  text-transform: uppercase;
+  background: var(--grain), linear-gradient(180deg, #ffffff 30%, #d6d6d6 100%);
+  background-size: 140px 140px, 100% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: url(#izone-rough-sm) drop-shadow(0 0 12px rgb(255 255 255 / 0.22));
+}
+
+/* "BUY. SELL. UPGRADE.": heavy like the wordmark, rough, metallic */
+.text-rough-heavy {
+  font-family: var(--font-display);
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+  background: var(--grain), linear-gradient(180deg, #ffffff 20%, #e4e4e4 55%, #9b9b9b 100%);
+  background-size: 140px 140px, 100% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: url(#izone-rough) drop-shadow(0 0 20px rgb(255 255 255 / 0.2));
+}
+
+/* Headings carry a quiet halo of light */
+.text-sheen {
+  filter: drop-shadow(0 0 18px rgb(var(--glow) / calc(0.18 * var(--glow-k))));
+}
+
+/* Buttons: a resting glow, and a band of light that sweeps across on hover */
+.btn-soft-glow {
+  box-shadow:
+    0 0 22px -10px rgb(var(--glow) / calc(0.4 * var(--glow-k))),
+    inset 0 1px 0 rgb(var(--glow) / calc(0.1 * var(--glow-k)));
+}
+.btn-shine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(105deg, transparent 30%, rgb(255 255 255 / 0.22) 50%, transparent 70%);
+  transform: translateX(-130%);
+  transition: transform 0.85s var(--ease-out-soft);
+  pointer-events: none;
+}
+@media (hover: hover) {
+  .btn-shine:hover::after {
+    transform: translateX(130%);
+  }
+}
+
+/* Soft spotlight behind the phone composition */
+.phone-stage-light {
+  position: absolute;
+  inset: -6% -10% 4%;
+  background: radial-gradient(ellipse 50% 46% at 50% 42%, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0.03) 55%, transparent 75%);
+  pointer-events: none;
+}
+
+/* Sections flow into each other through a thin line of light */
+.stage + .stage {
+  background-image: linear-gradient(90deg, transparent, rgb(var(--glow) / calc(0.14 * var(--glow-k))), transparent);
+  background-size: 72% 1px;
+  background-position: top center;
+  background-repeat: no-repeat;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-shine::after {
+    display: none;
   }
 }

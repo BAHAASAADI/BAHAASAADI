@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Noto_Sans_Arabic, Space_Grotesk } from "next/font/google";
+import { Noto_Sans_Arabic, Outfit } from "next/font/google";
 import { notFound } from "next/navigation";
 import "../globals.css";
 import { Footer } from "@/components/site/footer";
@@ -13,9 +13,9 @@ import { dir, getDictionary, isLocale, locales } from "@/lib/i18n";
 // Live stock and prices: always render at request time.
 export const dynamic = "force-dynamic";
 
-const inter = Inter({ subsets: ["latin", "latin-ext"], variable: "--font-inter", display: "swap" });
-const grotesk = Space_Grotesk({ subsets: ["latin", "latin-ext"], variable: "--font-grotesk", display: "swap", weight: ["400", "500", "600", "700"] });
-const arabic = Noto_Sans_Arabic({ subsets: ["arabic"], variable: "--font-arabic", display: "swap", weight: ["400", "500", "600"] });
+// One family for the whole website: Outfit, a smooth geometric sans close to the iZone wordmark.
+const outfit = Outfit({ subsets: ["latin", "latin-ext"], variable: "--font-outfit", display: "swap" });
+const arabic = Noto_Sans_Arabic({ subsets: ["arabic"], variable: "--font-arabic", display: "swap", weight: ["400", "500", "600", "700", "800"] });
 
 export const viewport: Viewport = {
   themeColor: "#000000",
@@ -62,7 +62,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
   const ctx = await safeContext();
 
   return (
-    <html lang={locale} dir={dir(locale)} className={`${inter.variable} ${grotesk.variable} ${arabic.variable}`}>
+    <html lang={locale} dir={dir(locale)} className={`${outfit.variable} ${arabic.variable}`}>
       <body className="flex min-h-dvh flex-col">
         <a
           href="#main"
@@ -70,6 +70,17 @@ export default async function LocaleLayout({ children, params }: { children: Rea
         >
           iZone
         </a>
+        {/* Shared SVG filter: roughens the edges of textured lettering (.text-rough) */}
+        <svg id="izone-svg-defs" width="0" height="0" aria-hidden="true" focusable="false" className="pointer-events-none absolute">
+          <filter id="izone-rough" x="-5%" y="-20%" width="110%" height="140%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="7" result="noise" />
+            <feDisplacementMap in="SourceGraphic" in2="noise" scale="2.4" xChannelSelector="R" yChannelSelector="G" />
+          </filter>
+          <filter id="izone-rough-sm" x="-5%" y="-30%" width="110%" height="160%">
+            <feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="3" result="noise" />
+            <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.3" xChannelSelector="R" yChannelSelector="G" />
+          </filter>
+        </svg>
         <TopBar ctx={ctx} dict={dict} locale={locale} />
         <Header
           locale={locale}
