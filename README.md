@@ -9,7 +9,7 @@ Customers can:
 
 The owner controls the business from **/admin**: phones and stock, buying prices, selling prices, market updates, shops, transfers, trade-in enquiries, customer requests, sales and purchases, currencies, website content and the team.
 
-The design is strict black and white, uses the original iZone logo, and works in **English, French, Arabic (right-to-left) and Polish**. Prices can be shown in **EUR, PLN and DZD**, using exchange rates you enter yourself.
+The design is black with white light, uses the iZone logo, and works in **English, French and Arabic (right-to-left)**. Prices are in the main currency you choose (DZD for the shop in Chlef); other currencies (EUR, PLN) can be switched on in the dashboard, with exchange rates you enter yourself. An **AI assistant** answers visitors' questions in their language.
 
 ---
 
@@ -109,6 +109,7 @@ Copy `.env.example` to `.env.local` for local development, and add the same valu
 | `SUPABASE_SERVICE_ROLE_KEY` (or `SUPABASE_SECRET_KEY`) | Supabase → API keys → service_role / secret | optional; lets the owner create team accounts from Dashboard → Team. Server-side only. |
 | `RESEND_API_KEY` | [resend.com](https://resend.com) → API Keys | optional; enables email alerts to the team |
 | `NOTIFY_EMAIL_TO` | Your email address(es), comma separated | with `RESEND_API_KEY` |
+| `ANTHROPIC_API_KEY` | [platform.claude.com](https://platform.claude.com) → API keys | optional; turns on the AI assistant. Server-side only. |
 | `NOTIFY_EMAIL_FROM` | A sender on a domain verified in Resend, e.g. `"iZone <alerts@izone.com>"` (keep the quotes) | with `RESEND_API_KEY` |
 
 Credentials are never placed in the code. The browser only ever receives the public anon/publishable key, and row level security protects all data.
@@ -181,6 +182,17 @@ These rules are enforced in the database, so they also apply to any direct use o
 - **Customers** (dashboard): everyone who sent a trade-in enquiry, reservation, question or message, plus customers recorded on sales, identified by telephone number. Each customer page shows their trade-ins, requests, phones bought and phones sold to iZone, with internal notes and one-click WhatsApp/call.
 - **Email alerts** (optional): with Resend configured, the team receives an email for every new trade-in enquiry (model, condition, battery, defects, estimate, photos count, customer, preferred shop, WhatsApp link and a link to the enquiry), reservation, question and contact message. Without it, the dashboard badges show new items.
 
+## AI assistant
+
+A chat button on every page of the website (bottom corner) answers visitors who need help: how to buy or sell, which phones are in stock and their prices, trade-in "up to" prices, the shops, contact details and how to use the website. It replies in the visitor's language (English, French or Arabic) and links to the right pages.
+
+- **What it knows**: only what is in your dashboard — shops, contact details, phones for sale, buying prices and the FAQ for that language — read fresh for every question. It is told never to invent prices, stock, hours, delivery or payment details, and to send visitors to WhatsApp when it doesn't know.
+- **What it can't do**: reserve phones, send messages or take payments; it explains which button to use instead.
+- **Setup**: add `ANTHROPIC_API_KEY` (see the table above). Without it, the button tells visitors to use WhatsApp.
+- **Model and cost**: it uses Claude Opus 5.5 (`claude-opus-5-5`) at low effort with short answers (max 4,096 tokens), and the shop information is cached between questions. If Claude declines a message, the API retries it on a fallback model automatically (`fallbacks: "default"`). To change the model, edit `MODEL` in `src/app/api/assistant/route.ts`.
+- **Limits**: 30 questions per visitor address every 10 minutes, 1,200 characters per message, the last 16 messages of a conversation. The conversation is kept only in the visitor's browser tab.
+- **Code**: `src/app/api/assistant/route.ts` (endpoint), `src/lib/assistant/context.ts` (rules and shop information), `src/components/site/assistant.tsx` (chat window).
+
 ## WhatsApp
 
 Each phone's WhatsApp button opens the shop's own WhatsApp number, or the main number if the shop has none. The pre-filled message contains the model, storage, colour, battery health, price and inventory ID.
@@ -194,7 +206,7 @@ Change the numbers in **Shops** and **Settings**.
 ## Testing
 
 - **Database tests**: `supabase/tests/database.test.sql` contains 51 checks of pricing maths, permissions, row level security, sales, transfers, bulk updates and the main-currency change. Run it against a local Supabase database (Supabase CLI) that has the three test users described at the top of the file.
-- **End-to-end tests** (Playwright, 31 tests) cover:
+- **End-to-end tests** (Playwright, 33 tests) cover:
   - store setup;
   - adding and editing a phone with photos;
   - the catalogue and WhatsApp messages;
@@ -206,7 +218,8 @@ Change the numbers in **Shops** and **Settings**.
   - staff restrictions;
   - visitors being unable to read private data or write anything;
   - languages and right-to-left layout, currency conversion, and mobile layout;
-  - technical details, customer history, email alerts (against a local stand-in for the email service) and the dashboard on a phone.
+  - technical details, customer history, email alerts (against a local stand-in for the email service) and the dashboard on a phone;
+  - the AI assistant: the chat window, what the website sends to Claude, links in answers, and rejecting malformed requests (against a local stand-in for the Claude API, `e2e/mocks/anthropic-mock.mjs`).
 
   Both test suites were run against two database setups: one with Supabase's default privileges, and one with no default privileges at all.
 
@@ -217,11 +230,13 @@ Change the numbers in **Shops** and **Settings**.
   E2E_BASE_URL=http://127.0.0.1:3100 NEXT_PUBLIC_SUPABASE_URL=… NEXT_PUBLIC_SUPABASE_ANON_KEY=… npm run test:e2e
   ```
 
+  The assistant tests run only when the Claude API stand-in is up: start `node e2e/mocks/anthropic-mock.mjs`, start the app with `ANTHROPIC_BASE_URL=http://127.0.0.1:4011 ANTHROPIC_API_KEY=test`, and set `E2E_ANTHROPIC_MOCK_URL=http://127.0.0.1:4011` for the tests.
+
 ---
 
 ## Good to know
 
-- **Legal pages** (privacy, terms, trade-in conditions) are sensible templates in four languages. Have them reviewed for your country, then edit them in **Website content**.
+- **Legal pages** (privacy, terms, trade-in conditions) are sensible templates in English, French and Arabic. Have them reviewed for your country, then edit them in **Website content**.
 - **Photos** are resized in the browser before upload, which makes iPhone photos fast to send. Product photos are public. Customers' trade-in photos are private and only the team can view them, through links that expire.
 - **Missing pages** show the iZone "page not found" screen and are marked `noindex`. Because pages stream, the HTTP status is 200 rather than 404, which is Next.js's documented behaviour.
 - Not included yet, by design: online payment, automatic exchange rates, and automatic market prices.

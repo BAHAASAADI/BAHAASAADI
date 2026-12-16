@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import "../globals.css";
 import { Footer } from "@/components/site/footer";
 import { Header } from "@/components/site/header";
+import { Assistant } from "@/components/site/assistant";
 import { ClickLight, RevealObserver } from "@/components/site/motion";
 import { TopBar } from "@/components/site/top-bar";
 import { getSiteContext, type SiteContext } from "@/lib/data/public";
@@ -99,6 +100,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
           {children}
         </main>
         <Footer ctx={ctx} dict={dict} locale={locale} />
+        <Assistant locale={locale} labels={dict.assistant} />
         <RevealObserver />
         <ClickLight />
       </body>

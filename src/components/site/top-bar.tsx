@@ -20,9 +20,16 @@ export function TopBar({ ctx, dict, locale }: { ctx: SiteContext; dict: Dictiona
         <div className="flex min-w-0 flex-wrap items-center gap-x-5 gap-y-1">
           {location ? (
             shop?.maps_url ? (
-              <a href={shop.maps_url} target="_blank" rel="noopener noreferrer" className="flex min-w-0 items-center gap-1.5 hover:text-white">
+              // With a map link, show a lit "Shop location" label that opens the map.
+              <a
+                href={shop.maps_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="location-link flex min-w-0 items-center gap-1.5 rounded-full px-2.5 py-1 font-medium text-white"
+                title={location}
+              >
                 <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <bdi className="truncate">{location}</bdi>
+                <span className="truncate">{dict.topbar.location}</span>
               </a>
             ) : (
               <span className="flex min-w-0 items-center gap-1.5">
