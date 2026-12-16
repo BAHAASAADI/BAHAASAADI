@@ -6,6 +6,7 @@ import { isSupabaseConfigured } from "@/lib/env";
 import { CURRENCY_COOKIE, type Locale } from "@/lib/i18n/config";
 import { rateTable, type RateTable } from "@/lib/currency";
 import type {
+  AccessoryWithPhotos,
   BatteryBand,
   ContentPage,
   Currency,
@@ -217,3 +218,16 @@ export async function getSellContext(): Promise<SellContext> {
   }
   return { models, bestPrices, bands: (bandsRes.data ?? []) as BatteryBand[] };
 }
+
+/** Accessories customers can buy now: row level security returns only published ones in stock. */
+export const getAccessories = cache(async (): Promise<AccessoryWithPhotos[]> => {
+  if (!isSupabaseConfigured) return [];
+  const { data, error } = await createPublicClient()
+    .from("accessories")
+    .select("*, photos:accessory_photos(id,accessory_id,path,sort_order), shop:shops(id,name,city,whatsapp)")
+    .gt("stock", 0)
+    .order("category")
+    .order("name");
+  if (error) throw new Error(error.message);
+  return ((data ?? []) as AccessoryWithPhotos[]).map((a) => ({ ...a, photos: [...a.photos].sort((x, y) => x.sort_order - y.sort_order) }));
+});

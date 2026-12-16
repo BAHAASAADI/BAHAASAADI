@@ -63,13 +63,14 @@ public/brand/               iZone logo, shop photo, social image
 ### 1. Create the Supabase project
 
 1. Create a project at [supabase.com](https://supabase.com). Choose a region close to your shops.
-2. Open **SQL Editor** and run the six files in `supabase/migrations/` **in order**, pasting each file and clicking *Run*:
+2. Open **SQL Editor** and run the seven files in `supabase/migrations/` **in order**, pasting each file and clicking *Run*:
    1. `20261119000001_schema.sql`
    2. `20261119000002_functions.sql`
    3. `20261119000003_security.sql`
    4. `20261119000004_reference_data.sql`
    5. `20261119000005_admin_rpc.sql`
    6. `20261119000006_grants_specs_customers.sql`
+   7. `20261119000007_accessories.sql`
 
    Alternatively, with the Supabase CLI: `supabase link --project-ref <ref>` then `supabase db push`.
 
@@ -168,9 +169,11 @@ Customers always see this text:
 | | Staff | Manager | Owner |
 | --- | :-: | :-: | :-: |
 | Add/edit phones, upload photos, reserve, record sales, transfer | ✓ | ✓ | ✓ |
+| Add accessories, adjust their stock, record accessory sales | ✓ | ✓ | ✓ |
 | Trade-in enquiries, customer requests | ✓ | ✓ | ✓ |
 | Change selling prices, buying prices, deductions, market updates | | ✓ | ✓ |
 | Delete phones, reverse sales, shops, models, website content, exchange rates | | ✓ | ✓ |
+| Change accessory prices, delete accessories, reverse accessory sales | | ✓ | ✓ |
 | Settings, add currencies, change the main currency, team | | | ✓ |
 
 These rules are enforced in the database, so they also apply to any direct use of the API.
@@ -182,11 +185,22 @@ These rules are enforced in the database, so they also apply to any direct use o
 - **Customers** (dashboard): everyone who sent a trade-in enquiry, reservation, question or message, plus customers recorded on sales, identified by telephone number. Each customer page shows their trade-ins, requests, phones bought and phones sold to iZone, with internal notes and one-click WhatsApp/call.
 - **Email alerts** (optional): with Resend configured, the team receives an email for every new trade-in enquiry (model, condition, battery, defects, estimate, photos count, customer, preferred shop, WhatsApp link and a link to the enquiry), reservation, question and contact message. Without it, the dashboard badges show new items.
 
+## Accessories
+
+Cases, screen protectors, chargers, cables, audio and Apple Watch accessories are **sold only** (iZone does not buy them) from a **stock count**, not one record per piece.
+
+- **Dashboard → Accessories**: add an accessory (name, category, which iPhones it fits, colour, new or used, price and optional offer price, shop, pieces in stock) and its photos. On its page:
+  - **Adjust stock**: add a delivery (`5`) or remove damaged or lost pieces (`-1`); this is not a sale.
+  - **Record sale**: choose the quantity (and a different price if you agreed one). The stock goes down; you can never sell more than you have.
+  - Managers and the owner can reverse a sale (the pieces go back in stock), change prices and delete accessories. Past sales are kept.
+- **Website → Accessories** (`/en/accessories`, `/fr/accessories`, `/ar/accessories`, in the main menu): only published accessories **with at least one piece in stock** are shown, with "Only 3 left" / "Last one", category filters and a WhatsApp order button that sends the accessory's name, fit and price. When the stock reaches 0 it disappears from the website automatically, and comes back when you add stock.
+- The AI assistant knows the accessories in stock.
+
 ## AI assistant
 
 A chat button on every page of the website (bottom corner) answers visitors who need help: how to buy or sell, which phones are in stock and their prices, trade-in "up to" prices, the shops, contact details and how to use the website. It replies in the visitor's language (English, French or Arabic) and links to the right pages.
 
-- **What it knows**: only what is in your dashboard — shops, contact details, phones for sale, buying prices and the FAQ for that language — read fresh for every question. It is told never to invent prices, stock, hours, delivery or payment details, and to send visitors to WhatsApp when it doesn't know.
+- **What it knows**: only what is in your dashboard — shops, contact details, phones and accessories for sale, buying prices and the FAQ for that language — read fresh for every question. It is told never to invent prices, stock, hours, delivery or payment details, and to send visitors to WhatsApp when it doesn't know.
 - **What it can't do**: reserve phones, send messages or take payments; it explains which button to use instead.
 - **Setup**: add `ANTHROPIC_API_KEY` (see the table above). Without it, the button tells visitors to use WhatsApp.
 - **Model and cost**: it uses Claude Opus 5.5 (`claude-opus-5-5`) at low effort with short answers (max 4,096 tokens), and the shop information is cached between questions. If Claude declines a message, the API retries it on a fallback model automatically (`fallbacks: "default"`). To change the model, edit `MODEL` in `src/app/api/assistant/route.ts`.
@@ -205,8 +219,8 @@ Change the numbers in **Shops** and **Settings**.
 
 ## Testing
 
-- **Database tests**: `supabase/tests/database.test.sql` contains 51 checks of pricing maths, permissions, row level security, sales, transfers, bulk updates and the main-currency change. Run it against a local Supabase database (Supabase CLI) that has the three test users described at the top of the file.
-- **End-to-end tests** (Playwright, 33 tests) cover:
+- **Database tests**: `supabase/tests/database.test.sql` contains 62 checks of pricing maths, permissions, row level security, sales, transfers, accessories stock and sales, bulk updates and the main-currency change. Run it against a local Supabase database (Supabase CLI) that has the three test users described at the top of the file.
+- **End-to-end tests** (Playwright, 36 tests) cover:
   - store setup;
   - adding and editing a phone with photos;
   - the catalogue and WhatsApp messages;
@@ -219,6 +233,7 @@ Change the numbers in **Shops** and **Settings**.
   - visitors being unable to read private data or write anything;
   - languages and right-to-left layout, currency conversion, and mobile layout;
   - technical details, customer history, email alerts (against a local stand-in for the email service) and the dashboard on a phone;
+  - accessories: adding one with a photo, its stock on the website in three languages, sales down to zero (it leaves the website), reversing a sale and adding stock;
   - the AI assistant: the chat window, what the website sends to Claude, links in answers, and rejecting malformed requests (against a local stand-in for the Claude API, `e2e/mocks/anthropic-mock.mjs`).
 
   Both test suites were run against two database setups: one with Supabase's default privileges, and one with no default privileges at all.

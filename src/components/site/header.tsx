@@ -9,6 +9,7 @@ import type { Locale } from "@/lib/i18n/config";
 
 interface NavLabels {
   buy: string;
+  accessories: string;
   sell: string;
   shops: string;
   faq: string;
@@ -32,6 +33,7 @@ export function Header({ locale, labels }: { locale: Locale; labels: NavLabels }
 
   const links = [
     { href: `/${locale}/buy`, label: labels.buy },
+    { href: `/${locale}/accessories`, label: labels.accessories },
     { href: `/${locale}/sell`, label: labels.sell },
     { href: `/${locale}/shops`, label: labels.shops },
     { href: `/${locale}/faq`, label: labels.faq },

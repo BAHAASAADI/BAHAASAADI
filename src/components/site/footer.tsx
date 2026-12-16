@@ -42,6 +42,7 @@ export function Footer({ ctx, dict, locale }: { ctx: SiteContext; dict: Dictiona
         </div>
         <nav aria-label="Footer" className="grid content-start gap-3 text-sm">
           <Link className="text-grey transition-[color,text-shadow] hover:text-white hover:text-glow" href={`/${locale}/buy`}>{dict.nav.buy}</Link>
+          <Link className="text-grey transition-[color,text-shadow] hover:text-white hover:text-glow" href={`/${locale}/accessories`}>{dict.nav.accessories}</Link>
           <Link className="text-grey transition-[color,text-shadow] hover:text-white hover:text-glow" href={`/${locale}/sell`}>{dict.nav.sell}</Link>
           <Link className="text-grey transition-[color,text-shadow] hover:text-white hover:text-glow" href={`/${locale}/shops`}>{dict.nav.shops}</Link>
           <Link className="text-grey transition-[color,text-shadow] hover:text-white hover:text-glow" href={`/${locale}/faq`}>{dict.nav.faq}</Link>

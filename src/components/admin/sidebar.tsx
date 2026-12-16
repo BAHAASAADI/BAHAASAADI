@@ -9,6 +9,7 @@ import {
   Building2,
   Coins,
   FileText,
+  Headphones,
   History,
   Inbox,
   LayoutDashboard,
@@ -53,6 +54,7 @@ export function AdminSidebar({
       items: [
         { href: "/admin", label: "Overview", icon: LayoutDashboard },
         { href: "/admin/inventory", label: "Inventory", icon: Smartphone },
+        { href: "/admin/accessories", label: "Accessories", icon: Headphones },
         { href: "/admin/enquiries", label: "Trade-in enquiries", icon: Inbox, badge: counts.enquiries },
         { href: "/admin/requests", label: "Customer requests", icon: MessageSquare, badge: counts.requests },
         { href: "/admin/customers", label: "Customers", icon: BookUser },

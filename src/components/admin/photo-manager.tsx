@@ -3,15 +3,15 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, ImagePlus, RefreshCw, Trash2 } from "lucide-react";
-import { uploadProductPhotos } from "@/components/admin/photos";
+import { PHONE_PHOTOS, photoPath, uploadPhotos, type PhotoOwner } from "@/components/admin/photos";
 import { Notice, Spinner } from "@/components/ui";
 import { compressImage } from "@/lib/image";
 import { createClient } from "@/lib/supabase/client";
 import { PRODUCT_PHOTOS_BUCKET, publicPhotoUrl } from "@/lib/env";
-import type { ProductPhoto } from "@/lib/types";
+type Photo = { id: string; path: string; sort_order: number };
 
-/** Add, reorder, replace and delete a phone's photographs. */
-export function PhotoManager({ productId, photos }: { productId: string; photos: ProductPhoto[] }) {
+/** Add, reorder, replace and delete the photographs of a phone (default) or an accessory. */
+export function PhotoManager({ productId, photos, owner = PHONE_PHOTOS }: { productId: string; photos: Photo[]; owner?: PhotoOwner }) {
   const router = useRouter();
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -36,14 +36,14 @@ export function PhotoManager({ productId, photos }: { productId: string; photos:
       const blobs = [];
       for (const f of Array.from(files)) blobs.push(await compressImage(f, 2000, 0.88));
       const start = photos.length ? Math.max(...photos.map((p) => p.sort_order)) + 1 : 0;
-      const res = await uploadProductPhotos(productId, blobs, start);
+      const res = await uploadPhotos(owner, productId, blobs, start);
       if (res.failed) throw new Error(`${res.failed} photo(s) could not be uploaded.`);
     });
 
-  const remove = (photo: ProductPhoto) =>
+  const remove = (photo: Photo) =>
     run("Deleting…", async () => {
       if (!window.confirm("Delete this photo?")) return;
-      const { error: e1 } = await supabase.from("product_photos").delete().eq("id", photo.id);
+      const { error: e1 } = await supabase.from(owner.table).delete().eq("id", photo.id);
       if (e1) throw new Error(e1.message);
       await supabase.storage.from(PRODUCT_PHOTOS_BUCKET).remove([photo.path]);
     });
@@ -55,20 +55,20 @@ export function PhotoManager({ productId, photos }: { productId: string; photos:
       if (target < 0 || target >= ordered.length) return;
       [ordered[index], ordered[target]] = [ordered[target], ordered[index]];
       for (const [i, p] of ordered.entries()) {
-        const { error: e } = await supabase.from("product_photos").update({ sort_order: i }).eq("id", p.id);
+        const { error: e } = await supabase.from(owner.table).update({ sort_order: i }).eq("id", p.id);
         if (e) throw new Error(e.message);
       }
     });
 
-  const replace = (photo: ProductPhoto, files: FileList | null) =>
+  const replace = (photo: Photo, files: FileList | null) =>
     run("Replacing…", async () => {
       const file = files?.[0];
       if (!file) return;
       const blob = await compressImage(file, 2000, 0.88);
-      const path = `${productId}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`;
+      const path = photoPath(owner, productId);
       const { error: up } = await supabase.storage.from(PRODUCT_PHOTOS_BUCKET).upload(path, blob, { contentType: "image/jpeg" });
       if (up) throw new Error(up.message);
-      const { error: e } = await supabase.from("product_photos").update({ path }).eq("id", photo.id);
+      const { error: e } = await supabase.from(owner.table).update({ path }).eq("id", photo.id);
       if (e) {
         await supabase.storage.from(PRODUCT_PHOTOS_BUCKET).remove([path]);
         throw new Error(e.message);

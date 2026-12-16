@@ -1,11 +1,11 @@
 import "server-only";
 import { displayPrice, formatMoney } from "@/lib/currency";
-import { getFaqs, getModels, getSellContext, getSiteContext, getVisibleProducts } from "@/lib/data/public";
+import { getAccessories, getFaqs, getModels, getSellContext, getSiteContext, getVisibleProducts } from "@/lib/data/public";
 import { formatStorage } from "@/lib/format";
 import { getDictionary, type Locale } from "@/lib/i18n";
 
 /** How the assistant behaves. Kept first and unchanged so it is cached between requests. */
-const RULES = `You are the iZone assistant on the iZone website. iZone is an independent shop that sells only Apple products and mainly buys and sells iPhones. Visitors use you when they need help or don't know how to do something on the website.
+const RULES = `You are the iZone assistant on the iZone website. iZone is an independent shop that sells only Apple products: it buys and sells iPhones and sells accessories. Visitors use you when they need help or don't know how to do something on the website.
 
 How to answer:
 - Reply in the language the visitor writes in (French, Arabic, English; Algerian Arabic is fine). If unsure, use the language of the page they are on.
@@ -24,7 +24,14 @@ How to answer:
  */
 export async function buildAssistantContext(locale: Locale): Promise<{ rules: string; facts: string }> {
   const dict = getDictionary(locale);
-  const [ctx, products, sell, faqs, models] = await Promise.all([getSiteContext(), getVisibleProducts(), getSellContext(), getFaqs(locale), getModels()]);
+  const [ctx, products, sell, faqs, models, accessories] = await Promise.all([
+    getSiteContext(),
+    getVisibleProducts(),
+    getSellContext(),
+    getFaqs(locale),
+    getModels(),
+    getAccessories().catch(() => []),
+  ]);
   const main = ctx.settings?.main_currency ?? ctx.displayCurrency;
   const fmt = "en-GB";
   const lines: string[] = [];
@@ -33,6 +40,7 @@ export async function buildAssistantContext(locale: Locale): Promise<{ rules: st
   lines.push("WEBSITE PAGES (paths for the visitor's language)");
   lines.push(`- Home: /${locale}`);
   lines.push(`- Buy an iPhone (all phones for sale, with filters for model, price, storage, colour, battery, condition): ${page("/buy")}`);
+  lines.push(`- Accessories for sale (cases, screen protectors, chargers, cables, audio; order on WhatsApp): ${page("/accessories")}`);
   lines.push(`- Sell your iPhone (8-step calculator that gives an instant estimate, then an enquiry form with photos): ${page("/sell")}`);
   lines.push(`- Our shops: ${page("/shops")}`);
   lines.push(`- Contact (message form, WhatsApp, phone): ${page("/contact")}`);
@@ -82,6 +90,26 @@ export async function buildAssistantContext(locale: Locale): Promise<{ rules: st
     if (products.length > 80) lines.push(`- …and ${products.length - 80} more on ${page("/buy")}`);
   } else {
     lines.push("- No phones are listed for sale right now. Suggest contacting the shop on WhatsApp.");
+  }
+
+  lines.push("", `ACCESSORIES IN STOCK (iZone sells accessories but does not buy them; prices in ${main}; order with the WhatsApp button on ${page("/accessories")})`);
+  if (accessories.length) {
+    for (const a of accessories.slice(0, 80)) {
+      const price = displayPrice(Number(a.offer_price ?? a.price), a.currency, main, ctx.rates, fmt).text;
+      const details = [
+        a.name,
+        dict.accessories.categories[a.category],
+        a.compatible_with ? `fits ${a.compatible_with}` : null,
+        a.color,
+        a.is_new ? "new" : "used",
+        `price ${price}${a.offer_price != null ? " (special offer)" : ""}`,
+        `${a.stock} in stock`,
+        a.shop ? `at ${a.shop.name}` : null,
+      ];
+      lines.push(`- ${details.filter(Boolean).join(" | ")}`);
+    }
+  } else {
+    lines.push("- No accessories are in stock right now. Suggest asking the shop on WhatsApp.");
   }
 
   lines.push("", `TRADE-IN: HIGHEST PRICE WE PAY PER MODEL (in ${main}, for the best storage in perfect condition; the calculator gives the real estimate)`);

@@ -230,3 +230,55 @@ export interface TradeInEnquiry {
   created_at: string;
   updated_at: string;
 }
+
+// ---------------------------------------------------------------------------
+// Accessories (sell only, counted stock)
+// ---------------------------------------------------------------------------
+export type AccessoryCategory = "case" | "screen_protector" | "charger" | "cable" | "audio" | "watch" | "other";
+export const ACCESSORY_CATEGORIES: AccessoryCategory[] = ["case", "screen_protector", "charger", "cable", "audio", "watch", "other"];
+
+export interface Accessory {
+  id: string;
+  name: string;
+  category: AccessoryCategory;
+  compatible_with: string | null;
+  color: string | null;
+  is_new: boolean;
+  description: string | null;
+  price: number;
+  offer_price: number | null;
+  currency: string;
+  stock: number;
+  shop_id: string;
+  is_published: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface AccessoryPhoto {
+  id: string;
+  accessory_id: string;
+  path: string;
+  sort_order: number;
+}
+
+export interface AccessoryWithPhotos extends Accessory {
+  photos: AccessoryPhoto[];
+  shop: Pick<Shop, "id" | "name" | "city" | "whatsapp"> | null;
+}
+
+export interface AccessorySale {
+  id: string;
+  accessory_id: string | null;
+  name: string;
+  shop_id: string | null;
+  quantity: number;
+  unit_price: number;
+  currency: string;
+  total_main: number;
+  customer_name: string | null;
+  customer_phone: string | null;
+  notes: string | null;
+  sold_at: string;
+  created_by: string | null;
+}

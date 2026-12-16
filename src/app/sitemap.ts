@@ -6,7 +6,7 @@ import { locales } from "@/lib/i18n/config";
 export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const pages = ["", "/buy", "/sell", "/shops", "/faq", "/contact", "/privacy", "/terms", "/trade-in-conditions"];
+  const pages = ["", "/buy", "/accessories", "/sell", "/shops", "/faq", "/contact", "/privacy", "/terms", "/trade-in-conditions"];
   const entries: MetadataRoute.Sitemap = [];
   for (const path of pages) {
     entries.push({

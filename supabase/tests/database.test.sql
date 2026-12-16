@@ -172,6 +172,32 @@ select tst.check((select count(*) from public.products) = 0, 'sold phone disappe
 select tst.expect_error($q$select public.submit_customer_request(jsonb_build_object('kind', 'reserve', 'product_id', 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee', 'name', 'Anna', 'phone', '+48500000000'))$q$, 'no longer available');
 :AS_ADMIN
 
+-- accessories: counted stock, sell only
+:AS_STAFF
+insert into public.accessories (name, category, compatible_with, price, currency, stock, shop_id)
+values ('Test MagSafe case', 'case', 'iPhone 15', 20, 'EUR', 2, (select id from public.shops where name = 'Test shop B'));
+select tst.expect_error($q$update public.accessories set price = 15 where name = 'Test MagSafe case'$q$, 'Only owners and managers');
+select tst.expect_error($q$select public.sell_accessory((select id from public.accessories where name = 'Test MagSafe case'), 3)$q$, 'Only 2 in stock');
+select public.sell_accessory((select id from public.accessories where name = 'Test MagSafe case'), 2, null, 'Anna', '+48 500 000 000');
+select tst.check((select stock from public.accessories where name = 'Test MagSafe case') = 0, 'accessory sale lowers stock');
+select tst.check((select quantity * unit_price from public.accessory_sales limit 1) = 40, 'accessory sale total = 2 x 20');
+select tst.expect_error($q$select public.reverse_accessory_sale((select id from public.accessory_sales limit 1))$q$, 'Only owners and managers');
+:AS_ADMIN
+:AS_ANON
+select tst.check((select count(*) from public.accessories) = 0, 'sold-out accessory hidden from visitors');
+select tst.expect_error($q$select public.sell_accessory('aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee', 1)$q$, 'permission denied');
+select tst.expect_error($q$select count(*) from public.accessory_sales$q$, 'permission denied');
+:AS_ADMIN
+:AS_OWNER
+select public.reverse_accessory_sale((select id from public.accessory_sales limit 1));
+select tst.check((select stock from public.accessories where name = 'Test MagSafe case') = 2, 'reversed accessory sale restores stock');
+update public.accessories set price = 18 where name = 'Test MagSafe case';
+select tst.check((select price from public.accessories where name = 'Test MagSafe case') = 18, 'owner changes accessory price');
+:AS_ADMIN
+:AS_ANON
+select tst.check((select count(*) from public.accessories) = 1, 'in-stock accessory visible to visitors');
+:AS_ADMIN
+
 -- owner reverses the sale, changes main currency
 :AS_OWNER
 select public.reverse_sale((select id from public.sales limit 1));
