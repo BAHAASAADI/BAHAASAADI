@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, MessageSquare } from "lucide-react";
+import { ArrowLeft, ArrowLeftRight, MessageSquare } from "lucide-react";
 import { WhatsAppIcon } from "@/components/brand";
 import { Gallery } from "@/components/site/gallery";
 import { PriceTag, ProductCard, ProductGrid } from "@/components/site/product-card";
@@ -143,6 +143,11 @@ export default async function ProductPage({ params }: { params: Params }) {
           {product.status === "reserved" ? <p className="mt-6 rounded-xl border border-white/12 bg-white/[0.03] p-4 text-sm text-grey">{dict.product.reservedNotice}</p> : null}
 
           <div className="mt-8 grid gap-3">
+            {product.status === "available" ? (
+              <Link href={`/${locale}/exchange?want=${product.inventory_id}`} className={buttonClass("primary", "lg", "exchange-cta w-full")}>
+                <ArrowLeftRight className="h-5 w-5" aria-hidden="true" /> {dict.exchange.exchangeThis}
+              </Link>
+            ) : null}
             {wa ? (
               <a href={wa} target="_blank" rel="noopener noreferrer" className={buttonClass("whatsapp", "lg", "w-full")}>
                 <WhatsAppIcon className="h-5 w-5" /> {dict.product.whatsapp}

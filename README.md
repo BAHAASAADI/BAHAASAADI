@@ -63,7 +63,7 @@ public/brand/               iZone logo, shop photo, social image
 ### 1. Create the Supabase project
 
 1. Create a project at [supabase.com](https://supabase.com). Choose a region close to your shops.
-2. Open **SQL Editor** and run the seven files in `supabase/migrations/` **in order**, pasting each file and clicking *Run*:
+2. Open **SQL Editor** and run the eight files in `supabase/migrations/` **in order**, pasting each file and clicking *Run*:
    1. `20261119000001_schema.sql`
    2. `20261119000002_functions.sql`
    3. `20261119000003_security.sql`
@@ -71,6 +71,7 @@ public/brand/               iZone logo, shop photo, social image
    5. `20261119000005_admin_rpc.sql`
    6. `20261119000006_grants_specs_customers.sql`
    7. `20261119000007_accessories.sql`
+   8. `20261119000008_exchange.sql`
 
    Alternatively, with the Supabase CLI: `supabase link --project-ref <ref>` then `supabase db push`.
 
@@ -185,6 +186,16 @@ These rules are enforced in the database, so they also apply to any direct use o
 - **Customers** (dashboard): everyone who sent a trade-in enquiry, reservation, question or message, plus customers recorded on sales, identified by telephone number. Each customer page shows their trade-ins, requests, phones bought and phones sold to iZone, with internal notes and one-click WhatsApp/call.
 - **Email alerts** (optional): with Resend configured, the team receives an email for every new trade-in enquiry (model, condition, battery, defects, estimate, photos count, customer, preferred shop, WhatsApp link and a link to the enquiry), reservation, question and contact message. Without it, the dashboard badges show new items.
 
+## Exchange
+
+The main action on the website (the brightest button on the homepage, and "Exchange" in the menu): a customer trades in the phone they have towards a phone in stock and sees the **difference to pay** straight away.
+
+- **The phone you have**: model, storage, condition, battery health, whether everything works and whether all parts are original. It is valued with your **buying prices and deductions**, exactly like the sell calculator. If something doesn't work or parts were replaced, the value is shown as "up to" and the shop confirms it after checking.
+- **The phone you want**: any phone in stock that isn't reserved. Each phone's page also has **"Exchange my phone for this one"**, which opens the exchange with that phone already chosen.
+- **The difference**: phone price (special offer price if there is one) − value of their phone, in the main currency. If their phone is worth more, it says "We pay you".
+- **The request** is saved as a trade-in enquiry marked **Exchange** in **Dashboard → Trade-in enquiries**, with the phone they want and the difference to pay (recalculated by the database, never taken from the browser). The team gets an email alert, and the customer can also send everything on WhatsApp.
+- When they confirm, reserve the phone for them from its page, then handle the enquiry as usual.
+
 ## Accessories
 
 Cases, screen protectors, chargers, cables, audio and Apple Watch accessories are **sold only** (iZone does not buy them) from a **stock count**, not one record per piece.
@@ -219,8 +230,8 @@ Change the numbers in **Shops** and **Settings**.
 
 ## Testing
 
-- **Database tests**: `supabase/tests/database.test.sql` contains 62 checks of pricing maths, permissions, row level security, sales, transfers, accessories stock and sales, bulk updates and the main-currency change. Run it against a local Supabase database (Supabase CLI) that has the three test users described at the top of the file.
-- **End-to-end tests** (Playwright, 36 tests) cover:
+- **Database tests**: `supabase/tests/database.test.sql` contains 66 checks of pricing maths, permissions, row level security, sales, transfers, accessories stock and sales, exchanges, bulk updates and the main-currency change. Run it against a local Supabase database (Supabase CLI) that has the three test users described at the top of the file.
+- **End-to-end tests** (Playwright, 39 tests) cover:
   - store setup;
   - adding and editing a phone with photos;
   - the catalogue and WhatsApp messages;
@@ -233,6 +244,7 @@ Change the numbers in **Shops** and **Settings**.
   - visitors being unable to read private data or write anything;
   - languages and right-to-left layout, currency conversion, and mobile layout;
   - technical details, customer history, email alerts (against a local stand-in for the email service) and the dashboard on a phone;
+  - exchange: from the homepage button to the difference, the request in the dashboard, "Exchange my phone for this one" and French;
   - accessories: adding one with a photo, its stock on the website in three languages, sales down to zero (it leaves the website), reversing a sale and adding stock;
   - the AI assistant: the chat window, what the website sends to Claude, links in answers, and rejecting malformed requests (against a local stand-in for the Claude API, `e2e/mocks/anthropic-mock.mjs`).
 

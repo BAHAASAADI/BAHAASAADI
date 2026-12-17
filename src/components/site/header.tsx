@@ -11,6 +11,7 @@ interface NavLabels {
   buy: string;
   accessories: string;
   sell: string;
+  exchange: string;
   shops: string;
   faq: string;
   contact: string;
@@ -35,6 +36,7 @@ export function Header({ locale, labels }: { locale: Locale; labels: NavLabels }
     { href: `/${locale}/buy`, label: labels.buy },
     { href: `/${locale}/accessories`, label: labels.accessories },
     { href: `/${locale}/sell`, label: labels.sell },
+    { href: `/${locale}/exchange`, label: labels.exchange },
     { href: `/${locale}/shops`, label: labels.shops },
     { href: `/${locale}/faq`, label: labels.faq },
     { href: `/${locale}/contact`, label: labels.contact },

@@ -41,6 +41,7 @@ export async function buildAssistantContext(locale: Locale): Promise<{ rules: st
   lines.push(`- Home: /${locale}`);
   lines.push(`- Buy an iPhone (all phones for sale, with filters for model, price, storage, colour, battery, condition): ${page("/buy")}`);
   lines.push(`- Accessories for sale (cases, screen protectors, chargers, cables, audio; order on WhatsApp): ${page("/accessories")}`);
+  lines.push(`- Exchange your iPhone (choose the phone you have and a phone in stock, see the difference to pay, send the request or send it on WhatsApp; each phone page also has "Exchange my phone for this one"): ${page("/exchange")}`);
   lines.push(`- Sell your iPhone (8-step calculator that gives an instant estimate, then an enquiry form with photos): ${page("/sell")}`);
   lines.push(`- Our shops: ${page("/shops")}`);
   lines.push(`- Contact (message form, WhatsApp, phone): ${page("/contact")}`);

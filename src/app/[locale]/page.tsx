@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowRight, ArrowUpRight, Mail, Phone, Star } from "lucide-react";
+import { ArrowLeftRight, ArrowRight, ArrowUpRight, Mail, Phone, Star } from "lucide-react";
 import { AppleLogo, Logo, WhatsAppIcon } from "@/components/brand";
 import { DeviceVisual } from "@/components/site/device";
 import { Parallax } from "@/components/site/motion";
@@ -53,15 +53,23 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               <p className="text-rough-heavy text-[2.7rem] leading-[0.98] sm:text-[4.6rem]" dir="ltr">
                 {dict.hero.headline}
               </p>
-              <div className="mt-10 flex flex-col justify-center gap-3 sm:flex-row lg:justify-start">
-                <Link href={`/${locale}/buy`} className={buttonClass("primary", "lg")}>
-                  {dict.common.buyCta}
+              {/* Exchange is the main action: first and brightest; Buy and Sell under it */}
+              <div className="mt-10 flex flex-col gap-3">
+                <Link href={`/${locale}/exchange`} className={buttonClass("primary", "lg", "exchange-cta w-full sm:h-16 sm:text-base lg:w-auto lg:self-start")} data-testid="hero-exchange">
+                  <ArrowLeftRight className="h-5 w-5" aria-hidden="true" />
+                  {dict.exchange.cta}
                   <ArrowUpRight className="btn-arrow h-4 w-4 rtl:-scale-x-100" aria-hidden="true" />
                 </Link>
-                <Link href={`/${locale}/sell`} className={buttonClass("outline", "lg")}>
-                  {dict.common.sellCta}
-                  <ArrowUpRight className="btn-arrow h-4 w-4 rtl:-scale-x-100" aria-hidden="true" />
-                </Link>
+                <div className="flex flex-col justify-center gap-3 sm:flex-row lg:justify-start">
+                  <Link href={`/${locale}/buy`} className={buttonClass("outline", "lg")}>
+                    {dict.common.buyCta}
+                    <ArrowUpRight className="btn-arrow h-4 w-4 rtl:-scale-x-100" aria-hidden="true" />
+                  </Link>
+                  <Link href={`/${locale}/sell`} className={buttonClass("outline", "lg")}>
+                    {dict.common.sellCta}
+                    <ArrowUpRight className="btn-arrow h-4 w-4 rtl:-scale-x-100" aria-hidden="true" />
+                  </Link>
+                </div>
               </div>
               {totalStock ? (
                 <p className="mt-8 flex items-center justify-center gap-2 text-sm text-grey lg:justify-start">

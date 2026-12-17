@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ArrowLeftRight } from "lucide-react";
 import { PageHero } from "@/components/site/page-hero";
 import { SellWizard } from "@/components/sell/sell-wizard";
 import { getSellContext, getSiteContext } from "@/lib/data/public";
@@ -20,7 +22,11 @@ export default async function SellPage({ params }: { params: Promise<{ locale: s
 
   return (
     <>
-    <PageHero eyebrow={dict.common.sellCta} title={dict.sell.title} lead={dict.sell.lead} className="[&_.container-page]:max-w-[52rem]" />
+    <PageHero eyebrow={dict.common.sellCta} title={dict.sell.title} lead={dict.sell.lead} className="[&_.container-page]:max-w-[52rem]">
+      <Link href={`/${locale}/exchange`} className="location-link mt-6 inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium text-white">
+        <ArrowLeftRight className="h-4 w-4" aria-hidden="true" /> {dict.exchange.sellInstead}
+      </Link>
+    </PageHero>
     <div className="container-page pb-10">
       <div className="mx-auto max-w-3xl">
         {ctx.configured && sell.models.length ? (

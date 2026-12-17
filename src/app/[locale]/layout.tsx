@@ -89,6 +89,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
             buy: dict.nav.buy,
             accessories: dict.nav.accessories,
             sell: dict.nav.sell,
+            exchange: dict.nav.exchange,
             shops: dict.nav.shops,
             faq: dict.nav.faq,
             contact: dict.nav.contact,

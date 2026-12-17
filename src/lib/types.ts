@@ -223,6 +223,11 @@ export interface TradeInEnquiry {
   final_offer: number | null;
   final_currency: string | null;
   preferred_shop_id: string | null;
+  // Exchange: the phone in stock the customer wants instead of money
+  wanted_product_id: string | null;
+  wanted_summary: string | null;
+  wanted_price: number | null;
+  wanted_currency: string | null;
   status: EnquiryStatus;
   admin_notes: string | null;
   locale: string | null;

@@ -174,6 +174,41 @@ export default async function EnquiryPage({ params }: { params: Promise<{ id: st
         </div>
 
         <aside className="space-y-6">
+          {e.wanted_summary ? (
+            <Panel title="Exchange">
+              <p className="text-xs uppercase tracking-[0.14em] text-grey">The customer wants</p>
+              <p className="mt-1 font-medium">
+                {e.wanted_product_id ? (
+                  <Link href={`/admin/inventory/${e.wanted_product_id}`} className="hover:underline">
+                    {e.wanted_summary}
+                  </Link>
+                ) : (
+                  e.wanted_summary
+                )}
+              </p>
+              <dl className="mt-4 space-y-1.5 border-t border-line pt-4 text-sm">
+                <div className="flex justify-between">
+                  <dt className="text-grey">Phone price</dt>
+                  <dd>{money(e.wanted_price, e.wanted_currency ?? e.currency)}</dd>
+                </div>
+                <div className="flex justify-between">
+                  <dt className="text-grey">{e.final_offer != null ? "Final offer for their phone" : "Estimated value of their phone"}</dt>
+                  <dd>− {offer != null ? money(offer, offerCurrency) : "—"}</dd>
+                </div>
+                <div className="flex justify-between border-t border-line pt-2 font-semibold">
+                  <dt>Difference to pay</dt>
+                  <dd data-testid="exchange-admin-difference">
+                    {offer != null && e.wanted_price != null && (e.wanted_currency ?? e.currency) === offerCurrency
+                      ? Number(e.wanted_price) - Number(offer) >= 0
+                        ? money(Number(e.wanted_price) - Number(offer), e.wanted_currency ?? e.currency)
+                        : `We pay ${money(Number(offer) - Number(e.wanted_price), e.wanted_currency ?? e.currency)}`
+                      : "—"}
+                  </dd>
+                </div>
+              </dl>
+              <p className="mt-3 text-xs text-grey">Reserve the phone for the customer from its page if they confirm.</p>
+            </Panel>
+          ) : null}
           <Panel title="Offer">
             {e.estimated_offer != null ? (
               <>

@@ -56,6 +56,51 @@ export async function submitTradeInAction(payload: Record<string, unknown>): Pro
   return { ok: true, reference: result.reference, id: result.id };
 }
 
+type ExchangeResult = {
+  id: string;
+  reference: string;
+  estimate: EstimateResult;
+  wanted: { inventory_id: string; model_name: string; storage_gb: number; color: string; price: number; currency: string };
+  difference: number | null;
+  main_currency: string;
+};
+
+/**
+ * Saves an exchange: a trade-in enquiry towards a phone in stock. The database
+ * values the phone, checks the wanted phone is still for sale and computes the
+ * difference; the team is then notified in the background.
+ */
+export async function submitExchangeAction(
+  payload: Record<string, unknown>,
+): Promise<Result<{ reference: string; id: string; difference: number | null; currency: string }>> {
+  const { data, error } = await createPublicClient().rpc("submit_exchange", { p: payload });
+  if (error || !data) return { ok: false, error: error?.message ?? "Unknown error" };
+  const result = data as ExchangeResult;
+
+  after(async () => {
+    const est = result.estimate;
+    const w = result.wanted;
+    const difference = result.difference;
+    await notifyTeam(`New exchange request ${result.reference} — ${est.model_name} → ${w.model_name} ${formatStorage(w.storage_gb)}`, [
+      `New exchange request ${result.reference}`,
+      "",
+      `Customer's phone: ${est.model_name} ${formatStorage(est.storage_gb)} · ${en.conditions[payload.condition as keyof typeof en.conditions] ?? payload.condition} · battery ${payload.battery_health}%`,
+      payload.other_defects ? `Declared: ${String(payload.other_defects)}` : "",
+      payload.other_replaced ? `Declared: ${String(payload.other_replaced)}` : "",
+      `Estimated value: ${est.available ? money(est.estimate, est.currency) : "no online price — send an offer"}`,
+      `Wants: ${w.model_name} ${formatStorage(w.storage_gb)} · ${w.color} · ${w.inventory_id} — ${money(w.price, w.currency)}`,
+      `Estimated difference to pay: ${difference == null ? "to be confirmed" : difference >= 0 ? money(difference, result.main_currency) : `we pay ${money(-difference, result.main_currency)}`}`,
+      "",
+      `Customer: ${String(payload.name)} — ${String(payload.phone)}`,
+      whatsappLink(String(payload.phone), `Hello ${String(payload.name)}, this is iZone about your exchange request ${result.reference}.`) ?? "",
+      "",
+      `Open in the dashboard: ${SITE_URL}/admin/enquiries/${result.id}`,
+    ]);
+  });
+
+  return { ok: true, reference: result.reference, id: result.id, difference: result.difference, currency: result.main_currency };
+}
+
 const KIND_LABEL: Record<RequestKind, string> = { reserve: "Reservation request", question: "Question about a phone", contact: "Contact message" };
 
 /** Saves a reservation / question / contact request and notifies the team. */

@@ -141,6 +141,23 @@ select tst.check((select base_price from public.buy_prices where storage_gb = 25
 select tst.check((select price_good from public.buy_prices where storage_gb = 512) = 630, 'explicit condition price scaled 700 -> 630');
 :AS_ADMIN
 
+-- exchange: a trade-in towards a phone in stock; the difference is computed by the database
+:AS_ANON
+select tst.check(
+  (select (r ->> 'difference')::numeric = 1100 - (r -> 'estimate' ->> 'estimate')::numeric and (r -> 'wanted' ->> 'price')::numeric = 1100
+   from (select public.submit_exchange(jsonb_build_object(
+     'wanted_product_id', (select id from public.products limit 1),
+     'model_id', (select id from public.iphone_models where slug = 'iphone-15-pro-max'),
+     'storage_gb', 256, 'condition', 'good', 'battery_health', 88, 'name', 'Eva Exchange', 'phone', '+48 600 999 888',
+     'difference', 1)) as r) x),
+  'exchange difference = phone price (offer) - server-side estimate');
+select tst.expect_error($q$select public.submit_exchange(jsonb_build_object('wanted_product_id', 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee', 'model_id', (select id from public.iphone_models where slug = 'iphone-15-pro-max'), 'storage_gb', 256, 'condition', 'good', 'battery_health', 88, 'name', 'Eva Exchange', 'phone', '+48 600 999 888'))$q$, 'no longer available');
+:AS_ADMIN
+:AS_STAFF
+select tst.check((select wanted_summary like 'iPhone 15 Pro Max 256GB · Natural Titanium · IZ-%' and wanted_price = 1100 and wanted_currency = 'EUR'
+  from public.trade_in_enquiries where customer_phone = '+48600999888'), 'exchange enquiry records the wanted phone');
+:AS_ADMIN
+
 -- reserved phone stays visible, then transfer, then sale
 :AS_STAFF
 update public.products set status = 'reserved';
@@ -167,8 +184,10 @@ select tst.check((public.dashboard_stats() ->> 'gross_profit')::numeric = 300, '
 select tst.check((public.dashboard_stats() ->> 'in_stock')::int = 0, 'dashboard stock after sale');
 select tst.expect_error($q$select public.reverse_sale((select id from public.sales limit 1))$q$, 'Only owners and managers');
 :AS_ADMIN
+select id as sold_product_id from public.products limit 1 \gset
 :AS_ANON
 select tst.check((select count(*) from public.products) = 0, 'sold phone disappears from public catalogue');
+select tst.expect_error(format($q$select public.submit_exchange(jsonb_build_object('wanted_product_id', %L, 'model_id', (select id from public.iphone_models where slug = 'iphone-15-pro-max'), 'storage_gb', 256, 'condition', 'good', 'battery_health', 88, 'name', 'Eva Exchange', 'phone', '+48 600 999 888'))$q$, :'sold_product_id'), 'no longer available');
 select tst.expect_error($q$select public.submit_customer_request(jsonb_build_object('kind', 'reserve', 'product_id', 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee', 'name', 'Anna', 'phone', '+48500000000'))$q$, 'no longer available');
 :AS_ADMIN
 

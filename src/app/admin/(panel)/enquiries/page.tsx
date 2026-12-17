@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { CONDITION_LABEL, Empty, EnquiryStatusBadge, enquiryStatusLabel, PageHeader, table, tableWrap, td, th } from "@/components/admin/ui";
-import { buttonClass, Input, Notice, Select } from "@/components/ui";
+import { Badge, buttonClass, Input, Notice, Select } from "@/components/ui";
 import { requireAdmin } from "@/lib/admin/auth";
 import { dateTime, getLookups, money } from "@/lib/admin/data";
 import { formatStorage } from "@/lib/format";
@@ -62,8 +62,12 @@ export default async function EnquiriesPage({ searchParams }: { searchParams: Pr
                 <span className="flex items-start justify-between gap-2">
                   <span className="font-medium">
                     {e.model_name} {formatStorage(e.storage_gb)}
+                    {e.wanted_summary ? <span className="block text-xs font-normal text-grey">Exchange → {e.wanted_summary}</span> : null}
                   </span>
-                  <EnquiryStatusBadge status={e.status} />
+                  <span className="flex shrink-0 flex-col items-end gap-1">
+                    <EnquiryStatusBadge status={e.status} />
+                    {e.wanted_summary ? <Badge tone="solid">Exchange</Badge> : null}
+                  </span>
                 </span>
                 <span className="block text-xs text-grey">
                   {e.reference} · {dateTime(e.created_at)} · {CONDITION_LABEL[e.condition]} · {e.battery_health ?? "—"}%
@@ -111,6 +115,11 @@ export default async function EnquiriesPage({ searchParams }: { searchParams: Pr
                   </td>
                   <td className={td}>
                     {e.model_name} {formatStorage(e.storage_gb)}
+                    {e.wanted_summary ? (
+                      <span className="mt-1 flex items-center gap-2 text-xs">
+                        <Badge tone="solid">Exchange</Badge> → {e.wanted_summary}
+                      </span>
+                    ) : null}
                     <span className="block text-xs text-grey">
                       {CONDITION_LABEL[e.condition]}
                       {e.photos?.[0]?.count ? ` · ${e.photos[0].count} photo(s)` : ""}
