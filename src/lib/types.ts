@@ -60,6 +60,7 @@ export interface SiteSettings {
   instagram_url: string | null;
   facebook_url: string | null;
   tiktok_url: string | null;
+  social_videos: string[];
   trade_in_min_offer: number;
   updated_at: string;
 }
@@ -286,4 +287,29 @@ export interface AccessorySale {
   notes: string | null;
   sold_at: string;
   created_by: string | null;
+}
+
+// ---------------------------------------------------------------------------
+// Giveaways
+// ---------------------------------------------------------------------------
+export interface Giveaway {
+  id: string;
+  title: string;
+  prize: string;
+  details: string | null;
+  ends_at: string;
+  is_active: boolean;
+  winner_entry_id: string | null;
+  created_at: string;
+}
+
+export interface GiveawayEntry {
+  id: string;
+  giveaway_id: string;
+  customer_id: string | null;
+  name: string;
+  whatsapp: string;
+  social_handle: string | null;
+  locale: string | null;
+  created_at: string;
 }

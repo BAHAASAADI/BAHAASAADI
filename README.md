@@ -63,7 +63,7 @@ public/brand/               iZone logo, shop photo, social image
 ### 1. Create the Supabase project
 
 1. Create a project at [supabase.com](https://supabase.com). Choose a region close to your shops.
-2. Open **SQL Editor** and run the eight files in `supabase/migrations/` **in order**, pasting each file and clicking *Run*:
+2. Open **SQL Editor** and run the nine files in `supabase/migrations/` **in order**, pasting each file and clicking *Run*:
    1. `20261119000001_schema.sql`
    2. `20261119000002_functions.sql`
    3. `20261119000003_security.sql`
@@ -72,6 +72,7 @@ public/brand/               iZone logo, shop photo, social image
    6. `20261119000006_grants_specs_customers.sql`
    7. `20261119000007_accessories.sql`
    8. `20261119000008_exchange.sql`
+   9. `20261119000009_social_giveaways.sql`
 
    Alternatively, with the Supabase CLI: `supabase link --project-ref <ref>` then `supabase db push`.
 
@@ -134,7 +135,7 @@ npm run dev        # http://localhost:3000
 Sign in at `/admin/login`. The overview shows a **Getting started** checklist:
 
 1. **Shops**: add each shop with its name, address, city, country, telephone, WhatsApp number, opening hours, Google Maps link and currency.
-2. **Settings**: choose the shop shown in the website's top bar, the main WhatsApp number, email and social links.
+2. **Settings**: choose the shop shown in the website's top bar, the main WhatsApp number, email, your TikTok and Instagram links, and up to six video links for the homepage.
 3. **Currencies**: check and confirm the exchange rates. The starting rates are only placeholders and are marked "not confirmed".
 4. **Buying prices**: enter what you pay for each model and storage. Until a price exists, the calculator tells customers you will send them an offer.
 5. **Inventory → Add phone**: add your stock with photos.
@@ -175,6 +176,8 @@ Customers always see this text:
 | Change selling prices, buying prices, deductions, market updates | | ✓ | ✓ |
 | Delete phones, reverse sales, shops, models, website content, exchange rates | | ✓ | ✓ |
 | Change accessory prices, delete accessories, reverse accessory sales | | ✓ | ✓ |
+| See giveaway entries | ✓ | ✓ | ✓ |
+| Create and edit giveaways, draw the winner, remove entries | | ✓ | ✓ |
 | Settings, add currencies, change the main currency, team | | | ✓ |
 
 These rules are enforced in the database, so they also apply to any direct use of the API.
@@ -207,11 +210,23 @@ Cases, screen protectors, chargers, cables, audio and Apple Watch accessories ar
 - **Website → Accessories** (`/en/accessories`, `/fr/accessories`, `/ar/accessories`, in the main menu): only published accessories **with at least one piece in stock** are shown, with "Only 3 left" / "Last one", category filters and a WhatsApp order button that sends the accessory's name, fit and price. When the stock reaches 0 it disappears from the website automatically, and comes back when you add stock.
 - The AI assistant knows the accessories in stock.
 
+## TikTok, Instagram and giveaways
+
+Growing the shop's TikTok and Instagram is built into the website.
+
+- **Dashboard → Settings → Social media**: paste the addresses of your TikTok, Instagram (and Facebook) accounts. Icons appear in the top bar and the footer, and a **Follow iZone** section appears on the homepage under the reviews. Until you add them, nothing is shown.
+- **Latest videos**: in the same place, paste up to six links of individual TikTok videos (`https://www.tiktok.com/@you/video/…`) or Instagram reels (`https://www.instagram.com/reel/…`). The first three play inside the Follow section. Links that are not videos are refused.
+- **Dashboard → Giveaways** (owner and managers create them; staff can view): title, prize, last day and optional rules. While a giveaway is running, the website has a **Giveaway** page (`/en/giveaway`, `/fr/giveaway`, `/ar/giveaway`, linked from the Follow section and the footer). Visitors follow your accounts, then enter with their name, WhatsApp number, optional TikTok/Instagram username and a tick-box agreeing to be contacted on WhatsApp.
+  - One entry per WhatsApp number. Entries close automatically at the end of the last day.
+  - Every entrant is also saved in **Customers**, so you can message them about later offers. Only people who ticked the box can enter.
+  - On the giveaway's page in the dashboard: all entries with WhatsApp links, **Draw a winner** (random; drawing again replaces the winner), a WhatsApp button to message the winner, removing an entry, and **Export CSV**.
+- Check the winner's username really follows you before announcing them; the website cannot check that by itself.
+
 ## AI assistant
 
 A chat button on every page of the website (bottom corner) answers visitors who need help: how to buy or sell, which phones are in stock and their prices, trade-in "up to" prices, the shops, contact details and how to use the website. It replies in the visitor's language (English, French or Arabic) and links to the right pages.
 
-- **What it knows**: only what is in your dashboard — shops, contact details, phones and accessories for sale, buying prices and the FAQ for that language — read fresh for every question. It is told never to invent prices, stock, hours, delivery or payment details, and to send visitors to WhatsApp when it doesn't know.
+- **What it knows**: only what is in your dashboard — shops, contact details and social links, phones and accessories for sale, buying prices, the running giveaway and the FAQ for that language — read fresh for every question. It is told never to invent prices, stock, hours, delivery or payment details, and to send visitors to WhatsApp when it doesn't know.
 - **What it can't do**: reserve phones, send messages or take payments; it explains which button to use instead.
 - **Setup**: add `ANTHROPIC_API_KEY` (see the table above). Without it, the button tells visitors to use WhatsApp.
 - **Model and cost**: it uses Claude Opus 5.5 (`claude-opus-5-5`) at low effort with short answers (max 4,096 tokens), and the shop information is cached between questions. If Claude declines a message, the API retries it on a fallback model automatically (`fallbacks: "default"`). To change the model, edit `MODEL` in `src/app/api/assistant/route.ts`.
@@ -230,8 +245,8 @@ Change the numbers in **Shops** and **Settings**.
 
 ## Testing
 
-- **Database tests**: `supabase/tests/database.test.sql` contains 66 checks of pricing maths, permissions, row level security, sales, transfers, accessories stock and sales, exchanges, bulk updates and the main-currency change. Run it against a local Supabase database (Supabase CLI) that has the three test users described at the top of the file.
-- **End-to-end tests** (Playwright, 39 tests) cover:
+- **Database tests**: `supabase/tests/database.test.sql` contains 77 checks of pricing maths, permissions, row level security, sales, transfers, accessories stock and sales, exchanges, giveaways, bulk updates and the main-currency change. Run it against a local Supabase database (Supabase CLI) that has the three test users described at the top of the file.
+- **End-to-end tests** (Playwright, 44 tests) cover:
   - store setup;
   - adding and editing a phone with photos;
   - the catalogue and WhatsApp messages;
@@ -246,6 +261,7 @@ Change the numbers in **Shops** and **Settings**.
   - technical details, customer history, email alerts (against a local stand-in for the email service) and the dashboard on a phone;
   - exchange: from the homepage button to the difference, the request in the dashboard, "Exchange my phone for this one" and French;
   - accessories: adding one with a photo, its stock on the website in three languages, sales down to zero (it leaves the website), reversing a sale and adding stock;
+  - social links and giveaways: TikTok/Instagram icons and a video on the homepage, refusing a link that is not a video, staff unable to create a giveaway, entering once per WhatsApp number in English, French and Arabic, the entry in the dashboard and in Customers, drawing the winner, the CSV export, and an ended giveaway disappearing;
   - the AI assistant: the chat window, what the website sends to Claude, links in answers, and rejecting malformed requests (against a local stand-in for the Claude API, `e2e/mocks/anthropic-mock.mjs`).
 
   Both test suites were run against two database setups: one with Supabase's default privileges, and one with no default privileges at all.

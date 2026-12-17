@@ -7,6 +7,7 @@ import { CURRENCY_COOKIE, type Locale } from "@/lib/i18n/config";
 import { rateTable, type RateTable } from "@/lib/currency";
 import type {
   AccessoryWithPhotos,
+  Giveaway,
   BatteryBand,
   ContentPage,
   Currency,
@@ -230,4 +231,18 @@ export const getAccessories = cache(async (): Promise<AccessoryWithPhotos[]> => 
     .order("name");
   if (error) throw new Error(error.message);
   return ((data ?? []) as AccessoryWithPhotos[]).map((a) => ({ ...a, photos: [...a.photos].sort((x, y) => x.sort_order - y.sort_order) }));
+});
+
+/** The giveaway running now (the most recent active one that has not ended), if any. */
+export const getActiveGiveaway = cache(async (): Promise<Giveaway | null> => {
+  if (!isSupabaseConfigured) return null;
+  const { data } = await createPublicClient()
+    .from("giveaways")
+    .select("id,title,prize,details,ends_at,is_active,winner_entry_id,created_at")
+    .eq("is_active", true)
+    .gt("ends_at", new Date().toISOString())
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  return (data as Giveaway | null) ?? null;
 });

@@ -17,6 +17,24 @@ export async function GET(request: NextRequest) {
   const { supabase, admin } = await getAdminSession();
   if (!admin) return new NextResponse("Not authorised", { status: 401 });
   const sp = request.nextUrl.searchParams;
+  if (sp.get("type") === "giveaway") {
+    const id = sp.get("id") ?? "";
+    const { data: entries, error: entriesError } = await supabase.from("giveaway_entries").select("*").eq("giveaway_id", id).order("created_at").limit(20000);
+    if (entriesError) return new NextResponse(entriesError.message, { status: 500 });
+    const body = csv(
+      (entries ?? []).map((e) => ({ ...e, date: String(e.created_at).slice(0, 10) })),
+      [
+        ["date", "Date"],
+        ["name", "Name"],
+        ["whatsapp", "WhatsApp"],
+        ["social_handle", "TikTok / Instagram"],
+        ["locale", "Language"],
+      ],
+    );
+    return new NextResponse("\uFEFF" + body, {
+      headers: { "content-type": "text/csv; charset=utf-8", "content-disposition": `attachment; filename="izone-giveaway-entries.csv"` },
+    });
+  }
   const type = sp.get("type") === "purchases" ? "purchases" : "sales";
   const period = resolvePeriod(sp.get("period") ?? "all", sp.get("from") ?? undefined, sp.get("to") ?? undefined);
   const shop = sp.get("shop");

@@ -1,5 +1,5 @@
 import { Clock, MapPin, Phone } from "lucide-react";
-import { WhatsAppIcon } from "@/components/brand";
+import { FacebookIcon, InstagramIcon, TikTokIcon, WhatsAppIcon } from "@/components/brand";
 import { CurrencySwitcher, LocaleSwitcher } from "@/components/site/switchers";
 import type { SiteContext } from "@/lib/data/public";
 import type { Dictionary, Locale } from "@/lib/i18n";
@@ -59,6 +59,17 @@ export function TopBar({ ctx, dict, locale }: { ctx: SiteContext; dict: Dictiona
               {dict.topbar.whatsapp}
             </a>
           ) : null}
+          {[
+            { href: ctx.settings?.tiktok_url, label: "TikTok", Icon: TikTokIcon },
+            { href: ctx.settings?.instagram_url, label: "Instagram", Icon: InstagramIcon },
+            { href: ctx.settings?.facebook_url, label: "Facebook", Icon: FacebookIcon },
+          ]
+            .filter((s) => s.href)
+            .map(({ href, label, Icon }) => (
+              <a key={label} href={href!} target="_blank" rel="noopener noreferrer" aria-label={label} title={label} className="social-icon flex h-7 w-7 items-center justify-center rounded-full text-white">
+                <Icon className="h-3.5 w-3.5" />
+              </a>
+            ))}
           <LocaleSwitcher locale={locale} label={dict.common.language} />
           {/* With a single currency (e.g. only DZD) there is nothing to switch */}
           {ctx.currencies.length > 1 ? (

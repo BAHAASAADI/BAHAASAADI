@@ -1,6 +1,6 @@
 import "server-only";
 import { displayPrice, formatMoney } from "@/lib/currency";
-import { getAccessories, getFaqs, getModels, getSellContext, getSiteContext, getVisibleProducts } from "@/lib/data/public";
+import { getAccessories, getActiveGiveaway, getFaqs, getModels, getSellContext, getSiteContext, getVisibleProducts } from "@/lib/data/public";
 import { formatStorage } from "@/lib/format";
 import { getDictionary, type Locale } from "@/lib/i18n";
 
@@ -24,13 +24,14 @@ How to answer:
  */
 export async function buildAssistantContext(locale: Locale): Promise<{ rules: string; facts: string }> {
   const dict = getDictionary(locale);
-  const [ctx, products, sell, faqs, models, accessories] = await Promise.all([
+  const [ctx, products, sell, faqs, models, accessories, giveaway] = await Promise.all([
     getSiteContext(),
     getVisibleProducts(),
     getSellContext(),
     getFaqs(locale),
     getModels(),
     getAccessories().catch(() => []),
+    getActiveGiveaway().catch(() => null),
   ]);
   const main = ctx.settings?.main_currency ?? ctx.displayCurrency;
   const fmt = "en-GB";
@@ -47,6 +48,7 @@ export async function buildAssistantContext(locale: Locale): Promise<{ rules: st
   lines.push(`- Contact (message form, WhatsApp, phone): ${page("/contact")}`);
   lines.push(`- Questions and answers: ${page("/faq")}`);
   lines.push(`- Search: ${page("/search")}`);
+  if (giveaway) lines.push(`- Giveaway "${giveaway.title}" (prize: ${giveaway.prize}; last day ${giveaway.ends_at.slice(0, 10)}; enter by following iZone and leaving a WhatsApp number): ${page("/giveaway")}`);
   lines.push(`- Trade-in conditions: ${page("/trade-in-conditions")}`);
   lines.push("Each phone for sale has its own page with photos, full details, a WhatsApp button, \"Ask about this phone\" and \"Reserve this phone\".");
   lines.push("The language menu at the top switches between English, French and Arabic.");
@@ -55,6 +57,9 @@ export async function buildAssistantContext(locale: Locale): Promise<{ rules: st
   if (ctx.whatsappNumber) lines.push(`- WhatsApp: ${ctx.whatsappNumber}`);
   if (ctx.settings?.contact_phone) lines.push(`- Telephone: ${ctx.settings.contact_phone}`);
   if (ctx.settings?.contact_email) lines.push(`- Email: ${ctx.settings.contact_email}`);
+  if (ctx.settings?.tiktok_url) lines.push(`- TikTok: ${ctx.settings.tiktok_url}`);
+  if (ctx.settings?.instagram_url) lines.push(`- Instagram: ${ctx.settings.instagram_url}`);
+  if (ctx.settings?.facebook_url) lines.push(`- Facebook: ${ctx.settings.facebook_url}`);
 
   lines.push("", "SHOPS");
   if (ctx.shops.length) {

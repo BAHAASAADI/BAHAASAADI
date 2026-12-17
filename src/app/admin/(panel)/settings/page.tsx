@@ -1,7 +1,7 @@
 import { saveSettings } from "@/app/admin/actions/setup";
 import { ActionForm, SubmitButton } from "@/components/admin/forms";
 import { PageHeader, Panel } from "@/components/admin/ui";
-import { Field, Input, Select } from "@/components/ui";
+import { Field, Input, Select, Textarea } from "@/components/ui";
 import { requireAdmin } from "@/lib/admin/auth";
 import { getLookups } from "@/lib/admin/data";
 
@@ -50,6 +50,14 @@ export default async function SettingsPage() {
               <Input id="tiktok_url" name="tiktok_url" type="url" defaultValue={settings?.tiktok_url ?? ""} placeholder="https://tiktok.com/@…" />
             </Field>
           </div>
+          <Field
+            label="Latest videos on the website"
+            htmlFor="social_videos"
+            hint="Up to 6 TikTok or Instagram video links, one per line (the link of the video itself, e.g. https://www.tiktok.com/@izone/video/123… or https://www.instagram.com/reel/…). The first 3 are shown in the “Follow iZone” strip on the homepage."
+            className="mt-4"
+          >
+            <Textarea id="social_videos" name="social_videos" defaultValue={(settings?.social_videos ?? []).join("\n")} rows={4} />
+          </Field>
         </Panel>
         <SubmitButton size="lg">Save settings</SubmitButton>
       </ActionForm>

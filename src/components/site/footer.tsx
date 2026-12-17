@@ -45,6 +45,7 @@ export function Footer({ ctx, dict, locale }: { ctx: SiteContext; dict: Dictiona
           <Link className="text-grey transition-[color,text-shadow] hover:text-white hover:text-glow" href={`/${locale}/accessories`}>{dict.nav.accessories}</Link>
           <Link className="text-grey transition-[color,text-shadow] hover:text-white hover:text-glow" href={`/${locale}/sell`}>{dict.nav.sell}</Link>
           <Link className="text-grey transition-[color,text-shadow] hover:text-white hover:text-glow" href={`/${locale}/exchange`}>{dict.nav.exchange}</Link>
+          <Link className="text-grey transition-[color,text-shadow] hover:text-white hover:text-glow" href={`/${locale}/giveaway`}>{dict.giveaway.nav}</Link>
           <Link className="text-grey transition-[color,text-shadow] hover:text-white hover:text-glow" href={`/${locale}/shops`}>{dict.nav.shops}</Link>
           <Link className="text-grey transition-[color,text-shadow] hover:text-white hover:text-glow" href={`/${locale}/faq`}>{dict.nav.faq}</Link>
           <Link className="text-grey transition-[color,text-shadow] hover:text-white hover:text-glow" href={`/${locale}/contact`}>{dict.nav.contact}</Link>

@@ -5,9 +5,10 @@ import { AppleLogo, Logo, WhatsAppIcon } from "@/components/brand";
 import { DeviceVisual } from "@/components/site/device";
 import { Parallax } from "@/components/site/motion";
 import { ProductCard, ProductGrid } from "@/components/site/product-card";
+import { FollowStrip } from "@/components/site/follow-strip";
 import { ShopCard } from "@/components/site/shop-card";
 import { buttonClass, SectionHeading } from "@/components/ui";
-import { getProducts, getReviews, getShopStockCounts, getSiteContext, getStockSummary } from "@/lib/data/public";
+import { getActiveGiveaway, getProducts, getReviews, getShopStockCounts, getSiteContext, getStockSummary } from "@/lib/data/public";
 import { telLink, whatsappLink } from "@/lib/format";
 import { getDictionary, isLocale, t } from "@/lib/i18n";
 
@@ -17,12 +18,13 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const dict = getDictionary(locale);
 
   const ctx = await getSiteContext();
-  const [featured, recent, summary, reviews, shopCounts] = await Promise.all([
+  const [featured, recent, summary, reviews, shopCounts, giveaway] = await Promise.all([
     getProducts({ featured: true, includeReserved: true }, 8),
     getProducts({ includeReserved: true }, 8),
     getStockSummary(),
     getReviews(),
     getShopStockCounts(),
+    getActiveGiveaway().catch(() => null),
   ]);
   const totalStock = summary.reduce((n, s) => n + s.count, 0);
   const cardProps = { dict, locale, displayCurrency: ctx.displayCurrency, rates: ctx.rates };
@@ -128,6 +130,9 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       </section>
 
       <hr className="light-rule" />
+
+      {/* FOLLOW US — growing the TikTok / Instagram accounts is a main goal */}
+      <FollowStrip ctx={ctx} dict={dict} locale={locale} giveaway={giveaway} />
 
       {/* FEATURED */}
       {featured.length ? (

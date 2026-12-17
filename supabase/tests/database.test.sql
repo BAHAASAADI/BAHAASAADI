@@ -217,6 +217,34 @@ select tst.check((select price from public.accessories where name = 'Test MagSaf
 select tst.check((select count(*) from public.accessories) = 1, 'in-stock accessory visible to visitors');
 :AS_ADMIN
 
+-- giveaways: one entry per WhatsApp number, consent required, entries private
+:AS_OWNER
+insert into public.giveaways (title, prize, ends_at) values ('Test giveaway', 'AirPods', now() + interval '7 days');
+insert into public.giveaways (title, prize, ends_at) values ('Ended giveaway', 'Case', now() - interval '1 day');
+:AS_ADMIN
+:AS_STAFF
+select tst.expect_error($q$insert into public.giveaways (title, prize, ends_at) values ('Staff giveaway', 'Case', now() + interval '1 day')$q$, 'row-level security');
+:AS_ADMIN
+:AS_ANON
+select tst.check((public.enter_giveaway(jsonb_build_object('giveaway_id', (select id from public.giveaways where title = 'Test giveaway'),
+  'name', 'Lina Fan', 'whatsapp', '+213 555 11 22 33', 'social_handle', '@lina', 'consent', true)) ->> 'entered')::boolean, 'visitor enters the giveaway');
+select tst.check((public.enter_giveaway(jsonb_build_object('giveaway_id', (select id from public.giveaways where title = 'Test giveaway'),
+  'name', 'Lina Again', 'whatsapp', '+213555112233', 'consent', true)) ->> 'already')::boolean, 'same WhatsApp number cannot enter twice');
+select tst.expect_error($q$select public.enter_giveaway(jsonb_build_object('giveaway_id', (select id from public.giveaways where title = 'Test giveaway'), 'name', 'No Consent', 'whatsapp', '+213555999000'))$q$, 'agree to be contacted');
+select tst.expect_error($q$select public.enter_giveaway(jsonb_build_object('giveaway_id', (select id from public.giveaways where title = 'Ended giveaway'), 'name', 'Too Late', 'whatsapp', '+213555999001', 'consent', true))$q$, 'has ended');
+select tst.expect_error($q$select count(*) from public.giveaway_entries$q$, 'permission denied');
+select tst.expect_error($q$select public.pick_giveaway_winner((select id from public.giveaways where title = 'Test giveaway'))$q$, 'permission denied');
+:AS_ADMIN
+:AS_STAFF
+select tst.check((select count(*) from public.giveaway_entries) = 1, 'team sees one entry');
+select tst.check((select c.name from public.customers c where c.phone = '+213555112233') = 'Lina Fan', 'giveaway entrant added to customers');
+select tst.expect_error($q$select public.pick_giveaway_winner((select id from public.giveaways where title = 'Test giveaway'))$q$, 'Only owners and managers');
+:AS_ADMIN
+:AS_OWNER
+select public.pick_giveaway_winner((select id from public.giveaways where title = 'Test giveaway'));
+select tst.check((select e.name from public.giveaways g join public.giveaway_entries e on e.id = g.winner_entry_id where g.title = 'Test giveaway') = 'Lina Fan', 'owner draws the winner');
+:AS_ADMIN
+
 -- owner reverses the sale, changes main currency
 :AS_OWNER
 select public.reverse_sale((select id from public.sales limit 1));

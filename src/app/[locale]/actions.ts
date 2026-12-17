@@ -101,6 +101,20 @@ export async function submitExchangeAction(
   return { ok: true, reference: result.reference, id: result.id, difference: result.difference, currency: result.main_currency };
 }
 
+/** Enters a giveaway. The database checks the dates, consent and one entry per WhatsApp number. */
+export async function enterGiveawayAction(payload: {
+  giveaway_id: string;
+  name: string;
+  whatsapp: string;
+  social_handle?: string;
+  consent: boolean;
+  locale: string;
+}): Promise<Result<{ already: boolean }>> {
+  const { data, error } = await createPublicClient().rpc("enter_giveaway", { p: payload });
+  if (error || !data) return { ok: false, error: error?.message ?? "Unknown error" };
+  return { ok: true, already: Boolean((data as { already?: boolean }).already) };
+}
+
 const KIND_LABEL: Record<RequestKind, string> = { reserve: "Reservation request", question: "Question about a phone", contact: "Contact message" };
 
 /** Saves a reservation / question / contact request and notifies the team. */
