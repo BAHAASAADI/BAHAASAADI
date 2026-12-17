@@ -29,6 +29,9 @@ test("currency switcher converts prices with manual rates", async ({ page }) => 
 
 test("homepage: logo is the main element and the shop photo is smaller", async ({ page }) => {
   await page.goto("/en");
+  // boundingBox() does not wait, so wait for both images to be on screen first.
+  await expect(page.locator("h1 img[alt='iZone']")).toBeVisible();
+  await expect(page.locator("img[alt='The iZone shop']")).toBeVisible();
   const logo = await page.locator("h1 img[alt='iZone']").boundingBox();
   const photo = await page.locator("img[alt='The iZone shop']").boundingBox();
   expect(logo!.width).toBeGreaterThan(photo!.width);

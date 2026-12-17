@@ -63,7 +63,7 @@ public/brand/               iZone logo, shop photo, social image
 ### 1. Create the Supabase project
 
 1. Create a project at [supabase.com](https://supabase.com). Choose a region close to your shops.
-2. Open **SQL Editor** and run the nine files in `supabase/migrations/` **in order**, pasting each file and clicking *Run*:
+2. Open **SQL Editor** and run the ten files in `supabase/migrations/` **in order**, pasting each file and clicking *Run*:
    1. `20261119000001_schema.sql`
    2. `20261119000002_functions.sql`
    3. `20261119000003_security.sql`
@@ -73,6 +73,7 @@ public/brand/               iZone logo, shop photo, social image
    7. `20261119000007_accessories.sql`
    8. `20261119000008_exchange.sql`
    9. `20261119000009_social_giveaways.sql`
+   10. `20261119000010_izone_social_links.sql`
 
    Alternatively, with the Supabase CLI: `supabase link --project-ref <ref>` then `supabase db push`.
 
@@ -214,7 +215,7 @@ Cases, screen protectors, chargers, cables, audio and Apple Watch accessories ar
 
 Growing the shop's TikTok and Instagram is built into the website.
 
-- **Dashboard → Settings → Social media**: paste the addresses of your TikTok, Instagram (and Facebook) accounts. Icons appear in the top bar and the footer, and a **Follow iZone** section appears on the homepage under the reviews. Until you add them, nothing is shown.
+- **Dashboard → Settings → Social media**: iZone's TikTok (`@izone_store.02`) and Instagram (`@store_izone`) are filled in by the setup; change them or add Facebook here. Links copied with the apps' Share button work too; the tracking part after `?` is removed when you save. Icons appear in the top bar and the footer, and a **Follow iZone** section appears on the homepage under the reviews. If you empty both fields, the icons and the section disappear.
 - **Latest videos**: in the same place, paste up to six links of individual TikTok videos (`https://www.tiktok.com/@you/video/…`) or Instagram reels (`https://www.instagram.com/reel/…`). The first three play inside the Follow section. Links that are not videos are refused.
 - **Dashboard → Giveaways** (owner and managers create them; staff can view): title, prize, last day and optional rules. While a giveaway is running, the website has a **Giveaway** page (`/en/giveaway`, `/fr/giveaway`, `/ar/giveaway`, linked from the Follow section and the footer). Visitors follow your accounts, then enter with their name, WhatsApp number, optional TikTok/Instagram username and a tick-box agreeing to be contacted on WhatsApp.
   - One entry per WhatsApp number. Entries close automatically at the end of the last day.

@@ -1,6 +1,6 @@
 "use server";
 
-import { videoEmbed } from "@/lib/social";
+import { videoEmbed, cleanSocialUrl } from "@/lib/social";
 import { revalidatePath } from "next/cache";
 import { actionGuard, dbError, type ActionState } from "@/lib/admin/auth";
 import { bool, int, list, num, str } from "@/lib/admin/form";
@@ -152,14 +152,15 @@ export async function saveSettings(_: ActionState, fd: FormData): Promise<Action
     whatsapp_number: str(fd, "whatsapp_number"),
     contact_phone: str(fd, "contact_phone"),
     contact_email: str(fd, "contact_email"),
-    instagram_url: str(fd, "instagram_url"),
+    instagram_url: cleanSocialUrl(str(fd, "instagram_url")),
     facebook_url: str(fd, "facebook_url"),
-    tiktok_url: str(fd, "tiktok_url"),
+    tiktok_url: cleanSocialUrl(str(fd, "tiktok_url")),
     primary_shop_id: str(fd, "primary_shop_id"),
     social_videos: (str(fd, "social_videos") ?? "")
       .split(/\s+/)
       .map((v) => v.trim())
-      .filter(Boolean),
+      .filter(Boolean)
+      .map((v) => cleanSocialUrl(v) ?? v),
   };
   if (settings.social_videos.length > 6) return { ok: false, error: "Add at most 6 video links." };
   for (const v of settings.social_videos) {

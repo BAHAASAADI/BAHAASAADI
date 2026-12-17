@@ -42,3 +42,21 @@ export function videoEmbed(url: string): { network: Network; src: string; href: 
   }
   return null;
 }
+
+/**
+ * Links copied from the TikTok and Instagram apps carry tracking parameters
+ * (…?_r=1&_t=…, …?igsh=…). Keep only the address of the account or video.
+ * Other links are returned unchanged.
+ */
+export function cleanSocialUrl(url: string | null): string | null {
+  if (!url) return url;
+  try {
+    const u = new URL(url);
+    const host = u.hostname.replace(/^(www|m|vm|vt)\./, "");
+    if (host !== "tiktok.com" && host !== "instagram.com") return url;
+    const path = u.pathname.replace(/\/+$/, "");
+    return `https://${u.hostname}${path}`;
+  } catch {
+    return url;
+  }
+}

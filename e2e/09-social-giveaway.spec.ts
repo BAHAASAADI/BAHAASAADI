@@ -14,8 +14,9 @@ test.describe.serial("Social links and giveaway", () => {
   test("owner adds TikTok, Instagram and a video; they appear on the website", async ({ page }) => {
     await login(page, OWNER);
     await page.goto("/admin/settings");
-    await page.getByLabel("Instagram").fill("https://instagram.com/izone.test");
-    await page.getByLabel("TikTok").fill("https://www.tiktok.com/@izone.test");
+    await page.getByLabel("Instagram").fill("https://instagram.com/izone.test?igsh=abc123");
+    // A link copied from the TikTok app: the tracking part is removed on save.
+    await page.getByLabel("TikTok").fill("https://www.tiktok.com/@izone.test?_r=1&_t=ZS-test");
     await page.locator("#social_videos").fill("https://example.com/not-a-video");
     await page.getByRole("button", { name: "Save settings" }).click();
     await expect(page.getByText("is not a TikTok or Instagram video link")).toBeVisible();
